@@ -63,8 +63,12 @@ src/
   state/        the class as the page sees it (class-state.ts), toasts, dialog requests
   studio/       the piano roll engine: model, undo, playback, recording, following the teacher
                 (engine.ts), its DOM (roll-view.ts), mouse/touch editing (gestures.ts), saving
-                and opening melodies (library.ts)
-  sw/           the service worker (worker.ts): the page offline; what it never caches
+                and opening melodies (library.ts), and where its playback timeline comes from
+                (timeline-source.ts)
+  sw/           the service worker (worker.ts): the page offline; what it never caches; worker
+                scripts served with the URL they were asked for
+  worker/       the background Web Worker (Comlink): the password's PBKDF2 key and the playback
+                timeline, off the page's main thread (api.ts, background.worker.ts, client.ts)
 server/auth/    Better Auth's server: configuration (auth.ts), the adapter onto piano's accounts
                 (adapter.ts), the accounts API client (store.ts, answers checked with zod), its
                 environment (env.ts), keys and password hashing, and its entry points for the PC
@@ -83,6 +87,16 @@ and the login dialog is a react-hook-form form with a mutation. The services are
 part drawn outside React: hundreds of notes and a playhead that moves every frame are faster as
 DOM the engine updates directly, inside an element React leaves alone.
 
+What takes real computing runs in a **background Web Worker** (`src/worker/`), called through
+[Comlink](https://github.com/GoogleChromeLabs/comlink), so the page never waits on it: the PBKDF2 key
+sent instead of the password (100 000 rounds of SHA-256, at every login and sign-up) and the playback
+timeline (which notes sound when, and the buzzer's one frequency for each stretch), recomputed after
+every edit while a melody plays. The Studio asks for the timeline through a `TimelineSource`
+(`studio/timeline-source.ts`) and keeps sounding as it was for the millisecond the answer takes; the
+tests (jsdom has no workers) compute it at once. The service worker serves worker scripts with the URL
+they were asked for, because Turbopack's worker bootstrap reads its configuration from the URL's
+`#params=…`.
+
 ## Conventions
 
 - TypeScript `strict`; ESLint (Next.js's rules, React hooks, accessibility); Prettier, 110 columns.
@@ -92,7 +106,7 @@ DOM the engine updates directly, inside an element React leaves alone.
   tests and the pointer code look for.
 - No secrets here: the page only knows its own origin (Better Auth's server derives its secret from
   the system key at run time). Passwords never leave the browser (it sends a PBKDF2 key,
-  `lib/credentials.ts`); Better Auth's signed session token is kept in localStorage and sent as a
+  `lib/credentials.ts`, derived in the background worker); Better Auth's signed session token is kept in localStorage and sent as a
   bearer token.
 - Two themes: light (the default) and dark, from the header's button; `globals.css` defines the light
   colours in `@theme` and the dark ones under `@variant dark`, so components only name roles

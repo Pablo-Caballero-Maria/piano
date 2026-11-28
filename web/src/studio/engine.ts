@@ -16,7 +16,7 @@ import { decodeNotes, encodeNotes, type MelodySummary, type Note } from "@/lib/m
 import { resultant } from "@/lib/notes";
 import { readItem, STORAGE_KEYS, writeItem } from "@/lib/storage";
 import { Emitter, Store } from "@/lib/store";
-import { buildSegments, segmentAt, type Segment } from "@/lib/timeline";
+import { segmentAt } from "@/lib/timeline";
 import { UndoHistory } from "@/lib/history";
 import { formatTime } from "@/lib/format";
 import type { StudioShare } from "@/services/link/messages";
@@ -36,6 +36,7 @@ import {
 import { loadDraft, saveDraft } from "./draft";
 import { attachRuler, GridGestures, KeyColumn, listen, type EditorHost } from "./gestures";
 import { RollView } from "./roll-view";
+import { defaultTimeline, type TimelineSource } from "./timeline-source";
 import type { EditorMelody, EditorNote, StudioChange, Tool } from "./types";
 
 const clamp = (x: number, a: number, b: number): number => Math.max(a, Math.min(b, x));
@@ -74,6 +75,8 @@ export interface StudioDeps {
   };
   toast: (message: string, kind?: ToastKind) => void;
   now?: () => number;
+  /** Where the playback timeline comes from (timeline-source.ts): the background worker by default. */
+  timeline?: TimelineSource;
 }
 
 /** The live teacher's roll as the studio follows it. */
@@ -130,7 +133,7 @@ export class StudioEngine {
   private timer: ReturnType<typeof setTimeout> | undefined;
   private raf = 0;
   private lastBeat = -1;
-  private segments: Segment[] = [];
+  private readonly timeline: TimelineSource;
   private segmentsDirty = true;
   private playPitches: number[] = [];
   private playIds = new Set<number>();
@@ -161,6 +164,7 @@ export class StudioEngine {
 
   constructor(private readonly deps: StudioDeps) {
     this.now = deps.now ?? (() => performance.now());
+    this.timeline = deps.timeline ?? defaultTimeline();
     this.keyboard = new KeyboardController(
       { onDown: (m) => this.liveDown(m), onUp: (m) => this.liveUp(m) },
       4,
@@ -538,11 +542,17 @@ export class StudioEngine {
     this.timer = undefined;
     if (!this.playing) return;
     if (this.segmentsDirty) {
-      this.segments = buildSegments(
+      this.timeline.request(
         this.melody.notes.filter((n) => !n.rec),
         (GAP_SEC * this.melody.bpm) / 60,
       );
       this.segmentsDirty = false;
+    }
+    const segments = this.timeline.current();
+    if (!segments) {
+      // Still being computed (in the background worker): keep sounding as now, look again shortly.
+      this.timer = setTimeout(this.tick, 2);
+      return;
     }
     let p = this.pos();
     const end = this.recording ? Infinity : this.looping ? this.loopEnd() : this.lengthBeats();
@@ -557,7 +567,7 @@ export class StudioEngine {
         return;
       }
     }
-    const seg = segmentAt(this.segments, p);
+    const seg = segmentAt(segments, p);
     this.playPitches = seg ? seg.pitches : [];
     this.setPlayIds(seg ? seg.ids : new Set());
     if (this.metronome) {

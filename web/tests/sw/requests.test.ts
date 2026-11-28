@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isLive, isPage, type RequestInfo } from "@/sw/requests";
+import { isLive, isPage, isWorkerScript, withRequestUrl, type RequestInfo } from "@/sw/requests";
 
 const info = (path: string, mode: string, sameOrigin = true): RequestInfo => ({
   url: new URL(path, "https://piano-esp32.duckdns.org"),
@@ -24,5 +24,24 @@ describe("the service worker's routing", () => {
     expect(isPage(info("/#studio", "navigate"))).toBe(true);
     expect(isPage(info("/", "navigate", false))).toBe(false);
     expect(isPage(info("/icon.svg", "no-cors"))).toBe(false);
+  });
+
+  it("gives a worker's script, even a cached one, the URL it was asked for (Turbopack's #params)", async () => {
+    const as = (destination: string) => ({
+      request: { mode: "same-origin" as RequestMode, destination: destination as RequestDestination },
+    });
+    expect(isWorkerScript(as("worker"))).toBe(true);
+    expect(isWorkerScript(as("script"))).toBe(false);
+    const cached = new Response("importScripts()", {
+      status: 200,
+      headers: { "Content-Type": "text/javascript" },
+    });
+    Object.defineProperty(cached, "url", {
+      value: "https://piano-esp32.duckdns.org/_next/static/chunks/w.js",
+    });
+    const copy = withRequestUrl(cached);
+    expect(copy.url).toBe("");
+    expect(copy.headers.get("Content-Type")).toBe("text/javascript");
+    expect(await copy.text()).toBe("importScripts()");
   });
 });

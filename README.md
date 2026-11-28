@@ -44,7 +44,7 @@ and follow lessons from home over the internet.
 
 | 🧪 Automated tests | 📡 Internet needed in class | 🔐 Encryption at rest | 🔄 Updates |
 | :---: | :---: | :---: | :---: |
-| 281 (18 run on the board) | none | AES-256-GCM | from GitHub, after the tests pass |
+| 288 (18 run on the board) | none | AES-256-GCM | from GitHub, after the tests pass |
 
 > [!NOTE]
 > The project report (in Spanish) is [docs/memoria/memoria.pdf](docs/memoria/memoria.pdf). It works end
@@ -184,8 +184,10 @@ lesson from home. There's no buzzer online.
 The piano keyboard: tap/click, slide for a glissando, or computer keys `A W S E D F T G Y H U J K
 O L P` (`Z`/`X` octave). The Studio: draw/erase notes, snap, BPM, zoom, undo/redo, loop,
 metronome, record from the piano; overlapping notes play their **resultant frequency** (the mean:
-sin a + sin b = 2·cos((a−b)/2)·sin((a+b)/2)), because the buzzer has one voice. Details are in the
-code comments of `web/src/studio/engine.ts` and `web/src/lib/notes.ts`.
+sin a + sin b = 2·cos((a−b)/2)·sin((a+b)/2)), because the buzzer has one voice. The playback timeline
+and the password's PBKDF2 key are computed in a background Web Worker (Comlink), off the page's main
+thread. Details are in the code comments of `web/src/studio/engine.ts`, `web/src/lib/notes.ts` and
+`web/src/worker/`.
 
 ## Setting up the teacher's PC
 
@@ -335,7 +337,8 @@ applies), environment variables `PIANO_DATA_KEY` (the same as the PCs'), `MONGOD
 ## Accounts (Better Auth)
 
 Signing up, in and out is [Better Auth](https://www.better-auth.com)'s, with a username, a role (teacher or
-student) and a password the browser turns into a PBKDF2 key first. It runs where the accounts are used:
+student) and a password the browser turns into a PBKDF2 key first (in a background Web Worker, so the page
+doesn't wait on its 100 000 rounds). It runs where the accounts are used:
 
 ```mermaid
 flowchart LR
@@ -405,10 +408,10 @@ flowchart LR
 
 | Suite | Tests | What they cover | Where |
 | --- | ---: | --- | --- |
-| pytest | 121 | the shared core, the accounts and sessions behind Better Auth and its accounts API, the PC app end to end (REST and WebSocket with the board's real storage code), running and forwarding to Better Auth, updates against throwaway git repositories, an MQTT integration test through a real broker, the (typed) Atlas repository against a real MongoDB | `tests/` |
-| …on the board | 18 of the 121 | written for MicroPython: pytest runs them on the PC and the board runs them on itself before installing an update | `tests/board/` |
-| Vitest | 132 | website logic, services, the Studio engine, components, the theme and the service worker's routing; Better Auth's server: its flows, the adapter, the store, keys that match the Python side's | `web/tests/` |
-| Playwright | 7 | several phones in one class, in Chrome, against the PC app with a simulated board and the real Better Auth; that the classroom page talks to nobody but the teacher's PC; opening offline; the theme | `web/e2e/` |
+| pytest | 124 | the shared core, the accounts and sessions behind Better Auth and its accounts API, the PC app end to end (REST and WebSocket with the board's real storage code), running and forwarding to Better Auth, updates against throwaway git repositories, an MQTT integration test through a real broker, the (typed) Atlas repository against a real MongoDB | `tests/` |
+| …on the board | 18 of the 124 | written for MicroPython: pytest runs them on the PC and the board runs them on itself before installing an update | `tests/board/` |
+| Vitest | 155 | website logic, services, the Studio engine and its timeline source, the background worker (through Comlink), components, the theme and the service worker's routing; Better Auth's server: its flows, the adapter, the store, keys that match the Python side's | `web/tests/` |
+| Playwright | 9 | several phones in one class, in Chrome, against the PC app with a simulated board and the real Better Auth; composing and saving in the Studio; that the classroom page talks to nobody but the teacher's PC; opening and playing offline (the background worker from the service worker's cache); the security headers; the theme | `web/e2e/` |
 
 > [!TIP]
 > The teacher's PCs don't trust CI: every hour they run the newest commit's own tests (pytest, then the
