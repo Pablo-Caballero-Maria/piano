@@ -5,7 +5,8 @@
  * Vercel online (data in MongoDB Atlas); GET /api/config says which. The login session (the token
  * and who it is) is kept in this browser.
  */
-import { checkCredentials, passwordKey } from "@/lib/credentials";
+import { checkCredentials } from "@/lib/credentials";
+import { background } from "@/worker/client";
 import { decodeNotes, toPayload, type Melody, type MelodyDraft, type MelodySummary } from "@/lib/melody";
 import { readJSON, STORAGE_KEYS, writeJSON } from "@/lib/storage";
 import { Store } from "@/lib/store";
@@ -151,7 +152,8 @@ export class ApiClient {
   /** Log in; returns a notice for the user ("" usually). */
   async login(username: string, password: string): Promise<string> {
     checkCredentials(username, password);
-    const key = await passwordKey(username, password);
+    // PBKDF2, 100 000 rounds: in the background worker, so the page doesn't wait on it.
+    const key = await background().passwordKey(username, password);
     const token = await this.authenticate((onSuccess) =>
       this.accounts.signIn.username({ username, password: key }, { onSuccess }),
     );
@@ -161,7 +163,7 @@ export class ApiClient {
   /** Create an account and log in; returns a notice for the user ("" usually). */
   async register(username: string, password: string, role: Role): Promise<string> {
     checkCredentials(username, password);
-    const key = await passwordKey(username, password);
+    const key = await background().passwordKey(username, password);
     const token = await this.authenticate((onSuccess) =>
       this.accounts.signUp.email(
         { username, name: username, email: emailOf(username), password: key, role },

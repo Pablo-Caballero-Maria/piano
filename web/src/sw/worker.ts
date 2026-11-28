@@ -9,11 +9,21 @@
  * - the page: network first (an update shows up at once), the cached copy without a connection;
  * - the API, Better Auth and the board's files: always the network (the class, accounts and
  *   melodies need the PC or the internet);
- * - the rest: Serwist's defaults for Next.js.
+ * - the rest: Serwist's defaults for Next.js;
+ * - a Web Worker's script, wherever it comes from, keeps the URL it was asked for (requests.ts,
+ *   withRequestUrl): Turbopack's workers read their configuration from it.
  */
 import { defaultCache } from "@serwist/turbopack/worker";
-import { NetworkFirst, NetworkOnly, Serwist, type PrecacheEntry, type SerwistGlobalConfig } from "serwist";
-import { isLive, isPage } from "./requests";
+import {
+  CacheFirst,
+  NetworkFirst,
+  NetworkOnly,
+  Serwist,
+  type PrecacheEntry,
+  type SerwistGlobalConfig,
+  type SerwistPlugin,
+} from "serwist";
+import { isLive, isPage, isWorkerScript, withRequestUrl } from "./requests";
 
 declare global {
   interface WorkerGlobalScope extends SerwistGlobalConfig {
@@ -25,8 +35,15 @@ declare const self: ServiceWorkerGlobalScope;
 
 const PAGES = "pages";
 
+/** Gives a worker's script, cached or not, the URL it was asked for (requests.ts, withRequestUrl). */
+const workerScripts: SerwistPlugin = {
+  handlerWillRespond: async ({ request, response }) =>
+    isWorkerScript({ request }) ? withRequestUrl(response) : response,
+};
+
 const serwist = new Serwist({
   precacheEntries: self.__SW_MANIFEST,
+  precacheOptions: { plugins: [workerScripts] },
   skipWaiting: true,
   clientsClaim: true,
   navigationPreload: true,
@@ -40,6 +57,8 @@ const serwist = new Serwist({
         matchOptions: { ignoreSearch: true },
       }),
     },
+    // Precached scripts go through the precache's plugin above; any other worker script, through this.
+    { matcher: isWorkerScript, handler: new CacheFirst({ cacheName: "workers", plugins: [workerScripts] }) },
     ...defaultCache,
   ],
 });

@@ -6,6 +6,18 @@ All notable changes to ESP32 Piano are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- A background **Web Worker** for the website (`web/src/worker/`, called through Comlink): the PBKDF2 key sent
+  instead of the password (100 000 rounds, at every login and sign-up) and the Studio's playback timeline,
+  recomputed after every edit while a melody plays, are computed off the page's main thread. The Studio gets its
+  timeline through a `TimelineSource` (immediate in the tests, which have no workers).
+
+### Fixed
+
+- The service worker serves worker scripts with the URL they were asked for: Turbopack's worker bootstrap reads its
+  configuration from the URL's `#params=…`, which a cached copy lost.
+
 ## [1.3.0] - 2026-11-26
 
 ### Added
