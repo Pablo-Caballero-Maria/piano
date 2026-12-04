@@ -31,7 +31,7 @@ public API.
 # No `from __future__ import annotations` here: FastAPI must see the real types of the
 # dependencies defined inside make_accounts_router().
 import hmac
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Body, Depends, Header
@@ -86,7 +86,7 @@ def _ms(value: Any, name: str) -> int:
     return int(value)
 
 
-def make_accounts_router(prefix: str, get_service: Callable[..., Any]) -> APIRouter:
+def make_accounts_router(prefix: str, get_service: Callable[..., Service | Awaitable[Service]]) -> APIRouter:
     """The router, at ``prefix``; ``get_service`` is a FastAPI dependency returning the Service."""
     ServiceDep = Annotated[Service, Depends(get_service)]
 

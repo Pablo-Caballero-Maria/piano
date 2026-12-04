@@ -4,6 +4,7 @@ import json
 import os
 import re
 import time
+from pathlib import Path
 
 from fastapi.testclient import TestClient
 
@@ -14,7 +15,7 @@ from fog.simboard import SimulatedBoard
 from pianocore.crypto import new_system_key
 
 
-def build_site(repo):
+def build_site(repo: Path) -> Path:
     """What `npm run build` leaves in web/out (just enough of it)."""
     out = repo / website.BUILT
     (out / "_next" / "static" / "chunks").mkdir(parents=True)
@@ -24,7 +25,7 @@ def build_site(repo):
     return out
 
 
-def client_for(repo, tmp_path):
+def client_for(repo: Path, tmp_path: Path) -> tuple[TestClient, SimulatedBoard]:
     (tmp_path / "board").mkdir(exist_ok=True)
     board = SimulatedBoard(tmp_path / "board")
     settings = Settings(data_key=new_system_key(), repo_dir=repo, auto_update=False)
@@ -32,7 +33,7 @@ def client_for(repo, tmp_path):
     return TestClient(create_app(settings, fog, background=False)), board
 
 
-def test_the_built_site_is_served_with_cache_headers(tmp_path):
+def test_the_built_site_is_served_with_cache_headers(tmp_path: Path) -> None:
     repo = tmp_path / "repo"
     build_site(repo)
     client, board = client_for(repo, tmp_path)
@@ -54,7 +55,7 @@ CLASSROOM_HEADERS = [
 ]
 
 
-def test_every_response_has_the_builds_security_headers(tmp_path):
+def test_every_response_has_the_builds_security_headers(tmp_path: Path) -> None:
     repo = tmp_path / "repo"
     out = build_site(repo)
     (out / "_server").mkdir()
@@ -78,7 +79,7 @@ def test_every_response_has_the_builds_security_headers(tmp_path):
     board.close()
 
 
-def test_a_build_without_security_headers_still_works(tmp_path):
+def test_a_build_without_security_headers_still_works(tmp_path: Path) -> None:
     repo = tmp_path / "repo"
     build_site(repo)
     client, board = client_for(repo, tmp_path)
@@ -88,7 +89,7 @@ def test_a_build_without_security_headers_still_works(tmp_path):
     board.close()
 
 
-def test_unreadable_security_headers_are_skipped(tmp_path):
+def test_unreadable_security_headers_are_skipped(tmp_path: Path) -> None:
     path = tmp_path / "headers.json"
     path.write_text("not json")
     assert security.SecurityHeaders(path).current() == []
@@ -97,7 +98,7 @@ def test_unreadable_security_headers_are_skipped(tmp_path):
     assert security.SecurityHeaders(path).current() == [(b"x-frame-options", b"DENY")]
 
 
-def test_without_a_build_a_page_says_how_to_build_it(tmp_path):
+def test_without_a_build_a_page_says_how_to_build_it(tmp_path: Path) -> None:
     client, board = client_for(tmp_path / "empty", tmp_path)
     with client:
         page = client.get("/")
@@ -105,7 +106,7 @@ def test_without_a_build_a_page_says_how_to_build_it(tmp_path):
     board.close()
 
 
-def test_a_staged_build_replaces_the_live_one(tmp_path):
+def test_a_staged_build_replaces_the_live_one(tmp_path: Path) -> None:
     repo, worktree = tmp_path / "repo", tmp_path / "worktree"
     build_site(repo)
     (repo / website.BUILT / "index.html").write_text("old")
@@ -119,7 +120,7 @@ def test_a_staged_build_replaces_the_live_one(tmp_path):
     assert not (repo / website.STAGED).exists()
 
 
-def test_vercel_and_the_pc_serve_the_same_build():
+def test_vercel_and_the_pc_serve_the_same_build() -> None:
     vercel = json.loads((REPO_DIR / "vercel.json").read_text())
     assert vercel["outputDirectory"] == website.BUILT
     assert "--prefix web" in vercel["buildCommand"] and "--prefix web" in vercel["installCommand"]
@@ -129,5 +130,5 @@ def test_vercel_and_the_pc_serve_the_same_build():
     assert {"build", "test"} <= set(scripts)
 
 
-def test_commands_are_described_without_uv():
+def test_commands_are_described_without_uv() -> None:
     assert website.describe([*website.NPM, "run", "build", "--prefix", "web"]) == "npm run build --prefix web"

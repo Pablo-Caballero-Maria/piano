@@ -1,24 +1,25 @@
 """The PC's self-update from GitHub, against throwaway git repositories."""
 
 import subprocess
+from pathlib import Path
 
 import pytest
 
 from fog.updater import Git, Updater, board_path
 
 
-def sh(*args, cwd):
+def sh(*args: str, cwd: Path) -> str:
     return subprocess.run(args, cwd=cwd, check=True, capture_output=True, text=True).stdout.strip()
 
 
 @pytest.fixture(autouse=True)
-def cache(tmp_path, monkeypatch):
+def cache(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """New versions are tested in the user's cache: a throwaway one here."""
     monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path / "cache"))
 
 
 @pytest.fixture
-def repos(tmp_path):
+def repos(tmp_path: Path) -> tuple[Path, Path]:
     """origin (bare), a "teacher PC" clone, and a "developer" clone that pushes."""
     origin = tmp_path / "origin.git"
     sh("git", "init", "--bare", "-b", "main", str(origin), cwd=tmp_path)
@@ -37,7 +38,7 @@ def repos(tmp_path):
     return dev, pc
 
 
-def push(dev, path, text):
+def push(dev: Path, path: str, text: str) -> str:
     (dev / path).write_text(text)
     sh("git", "commit", "-qam", "change " + path, cwd=dev)
     sh("git", "push", "-q", "origin", "main", cwd=dev)
@@ -45,18 +46,22 @@ def push(dev, path, text):
 
 
 class FakeBoard:
-    def __init__(self, sha):
+    def __init__(self, sha: str | None) -> None:
         self.status = {"online": True, "sha": sha}
         self.ota_calls = []
 
-    async def ota(self, sha, url):
+    async def ota(self, sha: str, url: str) -> bool:
         self.ota_calls.append((sha, url))
         return True
 
 
-def updater(pc, tests_pass=True, board=None):
-    restarted = []
-    u = Updater(
+class RecordingUpdater(Updater):
+    restarted: list[int]  # one 1 per restart() call
+
+
+def updater(pc: Path, tests_pass: bool = True, board: FakeBoard | None = None) -> RecordingUpdater:
+    restarted: list[int] = []
+    u = RecordingUpdater(
         Git(pc),
         board or FakeBoard(None),
         online=lambda: True,
@@ -68,7 +73,7 @@ def updater(pc, tests_pass=True, board=None):
     return u
 
 
-async def test_a_tested_new_version_is_installed(repos):
+async def test_a_tested_new_version_is_installed(repos: tuple[Path, Path]) -> None:
     dev, pc = repos
     u = updater(pc)
     assert await u.check() == "uptodate"
@@ -77,7 +82,7 @@ async def test_a_tested_new_version_is_installed(repos):
     assert sh("git", "rev-parse", "HEAD", cwd=pc) == new and u.restarted == [1]
 
 
-async def test_the_website_built_while_testing_replaces_the_old_one(repos):
+async def test_the_website_built_while_testing_replaces_the_old_one(repos: tuple[Path, Path]) -> None:
     dev, pc = repos
     (pc / "web" / "out").mkdir(parents=True)
     (pc / "web" / "out" / "index.html").write_text("old site")
@@ -90,7 +95,7 @@ async def test_the_website_built_while_testing_replaces_the_old_one(repos):
     assert not (pc / "web" / "out.new").exists() and not (pc / "web" / "out.old").exists()
 
 
-async def test_a_version_that_fails_its_tests_is_not(repos):
+async def test_a_version_that_fails_its_tests_is_not(repos: tuple[Path, Path]) -> None:
     dev, pc = repos
     old = sh("git", "rev-parse", "HEAD", cwd=pc)
     u = updater(pc, tests_pass=False)
@@ -101,7 +106,7 @@ async def test_a_version_that_fails_its_tests_is_not(repos):
     assert await u.check() == "skipped"  # not tested again until there's a newer one
 
 
-async def test_local_changes_are_left_alone(repos):
+async def test_local_changes_are_left_alone(repos: tuple[Path, Path]) -> None:
     dev, pc = repos
     u = updater(pc)
     (pc / "README.md").write_text("my edit\n")
@@ -109,7 +114,7 @@ async def test_local_changes_are_left_alone(repos):
     assert await u.check() == "dirty"
 
 
-async def test_the_board_is_told_to_update_only_when_its_files_changed(repos):
+async def test_the_board_is_told_to_update_only_when_its_files_changed(repos: tuple[Path, Path]) -> None:
     dev, pc = repos
     first = sh("git", "rev-parse", "HEAD", cwd=pc)
     board = FakeBoard(first)
@@ -126,7 +131,7 @@ async def test_the_board_is_told_to_update_only_when_its_files_changed(repos):
     assert await u.git.show(new, "esp32/app.py") == b"A = 3\n"
 
 
-def test_board_paths_match_the_board():
+def test_board_paths_match_the_board() -> None:
     import updater as board_updater  # esp32/updater.py
 
     for path in (
@@ -140,7 +145,7 @@ def test_board_paths_match_the_board():
         assert board_path(path) == board_updater.board_path(path)
 
 
-async def test_fetching_from_a_url_instead_of_origin(repos):
+async def test_fetching_from_a_url_instead_of_origin(repos: tuple[Path, Path]) -> None:
     """The service fetches the public repository by URL (no SSH key); same result."""
     dev, pc = repos
     origin = sh("git", "remote", "get-url", "origin", cwd=pc)

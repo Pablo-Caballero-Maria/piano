@@ -1,22 +1,26 @@
 import pytest
 
+from pianocore.crypto import Keys
 from pianocore.models import now_ms
 from pianocore.repo import MemoryRepo
 from pianocore.service import Service
 from pianocore.sync import sync
 from tests.better_auth import KEY, KEY2, login, session_of, sign_in, sign_up
 
+#: A classroom board, Atlas, and the services on each side.
+type World = tuple[MemoryRepo, MemoryRepo, Service, Service]
+
 TUNE = {"name": "Tune", "bpm": 120, "notes": "60:0:1", "length": 1}
 
 
 @pytest.fixture
-def world(keys):
+def world(keys: Keys) -> World:
     """A classroom board, Atlas, and the services on each side (the PC offline)."""
     board, atlas = MemoryRepo(), MemoryRepo()
     return board, atlas, Service(board, keys, upstream=lambda: None), Service(atlas, keys)
 
 
-async def test_both_ways_newest_wins(world, keys):
+async def test_both_ways_newest_wins(world: World, keys: Keys) -> None:
     board, atlas, here, cloud = world
     ana_here = await login(here, "ana")
     m = await here.create_melody(ana_here, TUNE)
@@ -36,7 +40,7 @@ async def test_both_ways_newest_wins(world, keys):
     assert (report.melodies_up, report.melodies_down, report.users_up) == (0, 0, 0)
 
 
-async def test_deletions_travel(world, keys):
+async def test_deletions_travel(world: World, keys: Keys) -> None:
     board, atlas, here, cloud = world
     ana = await login(here, "ana")
     m = await here.create_melody(ana, TUNE)
@@ -47,7 +51,7 @@ async def test_deletions_travel(world, keys):
     assert await here.list_melodies(ana, "mine") == []
 
 
-async def test_public_melodies_of_other_classes_come_down_while_they_fit(world, keys):
+async def test_public_melodies_of_other_classes_come_down_while_they_fit(world: World, keys: Keys) -> None:
     board, atlas, here, cloud = world
     await login(here, "ana")
     carol = await login(cloud, "carol")
@@ -66,7 +70,7 @@ async def test_public_melodies_of_other_classes_come_down_while_they_fit(world, 
     assert report.skipped_no_room == 1
 
 
-async def test_a_name_taken_while_offline_is_renamed(world, keys):
+async def test_a_name_taken_while_offline_is_renamed(world: World, keys: Keys) -> None:
     board, atlas, here, cloud = world
     await sign_up(cloud, "ana", "teacher", KEY2)  # someone in another class
     ana = await login(here, "ana")  # PC offline: pending
@@ -85,7 +89,7 @@ async def test_a_name_taken_while_offline_is_renamed(world, keys):
     assert (await session_of(cloud, await sign_in(cloud, "ana", KEY2))).username == "ana"
 
 
-async def test_old_tombstones_are_purged_from_the_board(world, keys):
+async def test_old_tombstones_are_purged_from_the_board(world: World, keys: Keys) -> None:
     board, atlas, here, _ = world
     ana = await login(here, "ana")
     m = await here.create_melody(ana, TUNE)

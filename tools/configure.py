@@ -32,7 +32,7 @@ Ask = Callable[[str], str]
 class EnvFile:
     """KEY=value lines, edited in place: comments, order and other lines are kept."""
 
-    def __init__(self, path: Path, template: Path | None = None):
+    def __init__(self, path: Path, template: Path | None = None) -> None:
         self.path = path
         self.existed = path.is_file()
         source = path if self.existed else template

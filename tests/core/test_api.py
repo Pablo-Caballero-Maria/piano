@@ -3,12 +3,13 @@ from fastapi.testclient import TestClient
 
 from pianocore.accounts_api import make_accounts_router
 from pianocore.api import install_error_handlers, make_router
+from pianocore.crypto import Keys
 from pianocore.repo import MemoryRepo
 from pianocore.service import Service
 from tests.better_auth import bearer, http_sign_up, internal, sign
 
 
-def client(keys) -> TestClient:
+def client(keys: Keys) -> TestClient:
     svc = Service(MemoryRepo(), keys)
     app = FastAPI()
     install_error_handlers(app)
@@ -17,7 +18,7 @@ def client(keys) -> TestClient:
     return TestClient(app)
 
 
-def test_rest_api(keys):
+def test_rest_api(keys: Keys) -> None:
     c = client(keys)
     auth = bearer(http_sign_up(c, keys, "ana", "teacher"))
     assert c.get("/api/me", headers=auth).json() == {
@@ -38,7 +39,7 @@ def test_rest_api(keys):
     assert c.get(f"/api/melodies/{mid}", headers=auth).status_code == 404
 
 
-def test_errors_are_json(keys):
+def test_errors_are_json(keys: Keys) -> None:
     c = client(keys)
     r = c.post(
         "/internal/accounts/register", headers=internal(keys), json={"username": "a", "role": "student"}
@@ -48,14 +49,14 @@ def test_errors_are_json(keys):
     assert r.status_code == 401 and r.json() == {"error": "Log in first"}
 
 
-def test_the_accounts_api_is_internal(keys):
+def test_the_accounts_api_is_internal(keys: Keys) -> None:
     c = client(keys)
     assert c.post("/internal/accounts/find", json={"username": "ana"}).status_code == 403
     r = c.post("/internal/accounts/find", headers={"X-Piano-Internal": "guess"}, json={"username": "ana"})
     assert r.status_code == 403 and r.json() == {"error": "Internal API"}
 
 
-def test_the_accounts_api(keys):
+def test_the_accounts_api(keys: Keys) -> None:
     c = client(keys)
     h = internal(keys)
     signed = http_sign_up(c, keys, "Ana", "teacher")

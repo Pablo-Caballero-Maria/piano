@@ -12,12 +12,13 @@ from fog.internet import DuckDNS, Internet, duckdns_update, lan_ip
 from fog.sync_service import SyncService
 from pianocore import ably
 from pianocore.auth import Session
+from pianocore.crypto import Keys
 from pianocore.repo import MemoryRepo
 
 API_KEY = "app1.key1:secret"
 
 
-def test_ably_token_request_is_signed_as_ably_documents():
+def test_ably_token_request_is_signed_as_ably_documents() -> None:
     teacher = Session(uid="u", username="Teach", role="teacher")
     cap = ably.capability(teacher)
     assert cap == {"class:*": ["subscribe", "presence"], "class:teach": ["publish", "subscribe", "presence"]}
@@ -28,7 +29,7 @@ def test_ably_token_request_is_signed_as_ably_documents():
     assert tr["mac"] == want and tr["keyName"] == "app1.key1" and json.loads(tr["capability"]) == cap
 
 
-async def test_the_bridge_publishes_the_latest_of_each_kind_and_lists_followers():
+async def test_the_bridge_publishes_the_latest_of_each_kind_and_lists_followers() -> None:
     calls = []
 
     def handler(request: httpx.Request) -> httpx.Response:
@@ -56,7 +57,7 @@ async def test_the_bridge_publishes_the_latest_of_each_kind_and_lists_followers(
     assert all(path == "/channels/class%3Ateach/messages" for m, path, _ in calls if m == "POST")
     told = []
 
-    async def changed():
+    async def changed() -> None:
         told.append(1)
 
     bridge.on_followers = changed
@@ -69,10 +70,10 @@ async def test_the_bridge_publishes_the_latest_of_each_kind_and_lists_followers(
     assert bridge.followers("Teach") == []
 
 
-async def test_duckdns_points_the_name_at_the_lan_ip():
+async def test_duckdns_points_the_name_at_the_lan_ip() -> None:
     seen = []
 
-    def handler(request):
+    def handler(request: httpx.Request) -> httpx.Response:
         seen.append(dict(request.url.params))
         return httpx.Response(200, text="OK")
 
@@ -86,7 +87,7 @@ async def test_duckdns_points_the_name_at_the_lan_ip():
     assert d.domain == "piano-esp32" and (d.ip is None or d.ip == lan_ip())
 
 
-async def test_sync_service_runs_only_when_ready(keys):
+async def test_sync_service_runs_only_when_ready(keys: Keys) -> None:
     board, atlas = MemoryRepo(), MemoryRepo()
     ready = {"on": False}
     svc = SyncService(board, atlas, keys, ready=lambda: ready["on"])

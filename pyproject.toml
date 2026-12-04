@@ -21,7 +21,7 @@ dev = [
     "pytest-asyncio>=0.24",
     "pytest-cov>=7.1.0",
     "ruff>=0.8",
-    "ty>=0.0.107",
+    "ty>=1.1.0",
 ]
 # Node.js for the website (web/), pinned here so every teacher PC builds it the same way:
 # `uv run --group web npm …` (fog/website.py). Not a default group: Vercel's Python function skips it.
@@ -53,18 +53,34 @@ python-version = "3.12"
 extra-paths = ["esp32", "tests/board", "tools/sim"]
 
 [tool.ty.src]
-# MicroPython code (the board and its tests): CPython's typeshed doesn't describe its modules
-exclude = ["esp32/", "tests/board/"]
+# MicroPython code (the board, its tests and the first buzzer demo): CPython's typeshed doesn't describe its modules
+exclude = ["esp32/", "tests/board/", "buzzer.py"]
+
+# The same ty profile in every project with Python: its default rules and, on top, these.
+[tool.ty.rules]
+missing-type-argument = "error"          # list, dict, MongoClient… always with their parameters
+possibly-missing-attribute = "error"
+possibly-missing-import = "error"
+possibly-unresolved-reference = "error"
+disjoint-cast = "error"
+
+[tool.ty.terminal]
+error-on-warning = true
 
 [tool.ruff]
 line-length = 110
 target-version = "py312"
 
 [tool.ruff.lint]
-select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
-ignore = ["RUF001", "RUF002", "RUF003"]  # unicode punctuation (…, →) in strings and comments is intended
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "ANN"]  # ANN: every signature annotated, tests too
+ignore = [
+    "RUF001", "RUF002", "RUF003",  # unicode punctuation (…, →) in strings and comments is intended
+    "ANN401",  # an explicit Any: JSON bodies and records without a schema
+]
 
 [tool.ruff.lint.per-file-ignores]
-# MicroPython code (the board and its tests): no f-string/typing modernisations it doesn't support
-"esp32/**" = ["UP", "SIM", "B", "RUF"]
-"tests/board/**" = ["UP", "SIM", "B", "RUF"]
+# MicroPython code (the board, its tests and the first buzzer demo): no f-string/typing modernisations it
+# doesn't support, and no annotations (ty doesn't check it: CPython's typeshed doesn't describe its modules)
+"esp32/**" = ["UP", "SIM", "B", "RUF", "ANN"]
+"tests/board/**" = ["UP", "SIM", "B", "RUF", "ANN"]
+"buzzer.py" = ["UP", "SIM", "B", "RUF", "ANN"]

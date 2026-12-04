@@ -11,7 +11,7 @@ def git_hash(path: str) -> str:
     ).stdout.strip()
 
 
-def test_version_file_has_the_git_hashes_the_pc_compares():
+def test_version_file_has_the_git_hashes_the_pc_compares() -> None:
     """/version.json lists each file's git hash: the PC's updater compares them with `git ls-tree`."""
     files = board_files()
     assert ("esp32/main.py", "main.py") in files
@@ -21,7 +21,7 @@ def test_version_file_has_the_git_hashes_the_pc_compares():
     assert blob_sha(b"") == "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"  # git's empty blob
 
 
-def test_board_config_from_env():
+def test_board_config_from_env() -> None:
     env = {
         "WIFI_SSID": "Aula 3",
         "WIFI_PASSWORD": "secret",

@@ -13,15 +13,15 @@ SCRIPTS = [ROOT / "install.sh", *sorted((ROOT / "deploy").glob("*.sh"))]
 
 @pytest.mark.skipif(not shutil.which("bash"), reason="no bash")
 @pytest.mark.parametrize("script", SCRIPTS, ids=lambda p: p.name)
-def test_bash_syntax(script):
+def test_bash_syntax(script: Path) -> None:
     subprocess.run(["bash", "-n", str(script)], check=True)
 
 
-def test_install_sh_is_executable():
+def test_install_sh_is_executable() -> None:
     assert (ROOT / "install.sh").stat().st_mode & 0o111
 
 
-def test_every_placeholder_is_filled():
+def test_every_placeholder_is_filled() -> None:
     setup = (ROOT / "deploy" / "setup.sh").read_text()
     filled = set(re.findall(r"s\|@(\w+)@\|", setup))
     for template in (ROOT / "deploy").iterdir():

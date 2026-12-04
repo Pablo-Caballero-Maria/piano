@@ -1,6 +1,10 @@
+from typing import Never
+
 import pytest
 
-from pianocore.repo import MemoryRepo
+from pianocore.auth import Session
+from pianocore.crypto import Keys
+from pianocore.repo import MemoryRepo, Repo
 from pianocore.service import Service, ServiceError
 from tests.better_auth import KEY, KEY2, login, session_of, sign_in, sign_up
 
@@ -8,15 +12,15 @@ TUNE = {"name": "Tune", "bpm": 120, "notes": "60:0:1", "length": 1}
 
 
 @pytest.fixture
-def svc(repo, keys):
+def svc(repo: Repo, keys: Keys) -> Service:
     return Service(repo, keys)
 
 
-async def session(svc, name="ana", role="student", key=KEY):
+async def session(svc: Service, name: str = "ana", role: str = "student", key: str = KEY) -> Session:
     return await session_of(svc, await sign_up(svc, name, role, key))
 
 
-async def test_accounts(svc):
+async def test_accounts(svc: Service) -> None:
     s = await session_of(svc, await sign_up(svc, "Ana", "teacher"))
     assert await svc.accounts.me(s.uid) == {"user": {"username": "Ana", "role": "teacher"}, "notice": ""}
     assert await svc.accounts.taken("ANA")  # names ignore case
@@ -33,7 +37,7 @@ async def test_accounts(svc):
     assert e.value.status == 401
 
 
-async def test_accounts_need_a_valid_name_role_and_hash(svc):
+async def test_accounts_need_a_valid_name_role_and_hash(svc: Service) -> None:
     for name, role, salt, hash in [
         ("a", "student", "00" * 16, "11" * 32),
         ("ana", "admin", "00" * 16, "11" * 32),
@@ -44,10 +48,11 @@ async def test_accounts_need_a_valid_name_role_and_hash(svc):
             await svc.accounts.register(name, role, salt, hash)
 
 
-async def test_sessions(svc):
+async def test_sessions(svc: Service) -> None:
     s = await session(svc)
     kept = await svc.accounts.put_session(token="t1", uid=s.uid, id="i1", expires=10**15, ip="1.2.3.4")
-    assert (await svc.accounts.get_session("t1")).ip == "1.2.3.4"
+    t1 = await svc.accounts.get_session("t1")
+    assert t1 is not None and t1.ip == "1.2.3.4"
     assert await svc.accounts.get_session("t2") is None
     await svc.accounts.put_session(token="old", uid=s.uid, id="i2", expires=1)
     assert await svc.accounts.get_session("old") is None  # expired: and removed
@@ -59,7 +64,7 @@ async def test_sessions(svc):
     assert await svc.accounts.get_session("t3") is None
 
 
-async def test_private_and_public_melodies(svc):
+async def test_private_and_public_melodies(svc: Service) -> None:
     ana, bob = await session(svc, "ana"), await session(svc, "bob", key=KEY2)
     private = await svc.create_melody(ana, TUNE)
     public = await svc.create_melody(ana, {**TUNE, "name": "Shared", "public": True})
@@ -88,7 +93,7 @@ async def test_private_and_public_melodies(svc):
         await svc.list_melodies(ana, "everything")
 
 
-async def test_a_full_board_refuses_new_melodies(keys):
+async def test_a_full_board_refuses_new_melodies(keys: Keys) -> None:
     repo = MemoryRepo()
     svc = Service(repo, keys)
     ana = await session(svc)
@@ -98,10 +103,10 @@ async def test_a_full_board_refuses_new_melodies(keys):
     assert e.value.status == 507
 
 
-async def test_changes_are_announced(keys):
+async def test_changes_are_announced(keys: Keys) -> None:
     calls = []
 
-    async def changed():
+    async def changed() -> None:
         calls.append(1)
 
     svc = Service(MemoryRepo(), keys, on_change=changed)
@@ -111,7 +116,7 @@ async def test_changes_are_announced(keys):
 
 
 # ---- On a teacher's PC: the board is the repo, Atlas the upstream when online -------------------
-async def test_signing_up_checks_atlas_when_online(keys):
+async def test_signing_up_checks_atlas_when_online(keys: Keys) -> None:
     board, atlas = MemoryRepo(), MemoryRepo()
     online = {"on": True}
     svc = Service(board, keys, upstream=lambda: atlas if online["on"] else None)
@@ -129,7 +134,7 @@ async def test_signing_up_checks_atlas_when_online(keys):
     assert board.users[keys.user_id("offline")].pending  # confirmed at the next sync
 
 
-async def test_someone_from_another_class_logs_in_and_joins_this_one(keys):
+async def test_someone_from_another_class_logs_in_and_joins_this_one(keys: Keys) -> None:
     board, atlas = MemoryRepo(), MemoryRepo()
     await sign_up(Service(atlas, keys), "visitor")
     svc = Service(board, keys, upstream=lambda: atlas)
@@ -137,9 +142,9 @@ async def test_someone_from_another_class_logs_in_and_joins_this_one(keys):
     assert keys.user_id("visitor") in board.users
 
 
-async def test_atlas_failing_counts_as_offline(keys):
+async def test_atlas_failing_counts_as_offline(keys: Keys) -> None:
     class Broken(MemoryRepo):
-        async def get_user(self, uid):
+        async def get_user(self, uid: str) -> Never:
             raise OSError("no internet")
 
     board = MemoryRepo()

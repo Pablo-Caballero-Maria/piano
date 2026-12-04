@@ -76,6 +76,8 @@ class Speaker:
 
     def _run(self) -> None:
         phase = 0.0
+        stdin = self.proc.stdin
+        assert stdin is not None  # Popen(stdin=PIPE)
         while True:
             f = self.freq
             buf = array.array("h", bytes(2 * self.RATE // 50))  # 20 ms
@@ -83,8 +85,8 @@ class Speaker:
                 for i in range(len(buf)):
                     phase = (phase + f / self.RATE) % 1.0
                     buf[i] = 2500 if phase < 0.5 else -2500
-            self.proc.stdin.write(buf.tobytes())
-            self.proc.stdin.flush()
+            stdin.write(buf.tobytes())
+            stdin.flush()
 
 
 def main() -> None:
@@ -95,7 +97,8 @@ def main() -> None:
     board = env.get("PIANO_BOARD_ID", "piano1")
     folder = PROJECT / ".fake-board"
     folder.mkdir(exist_ok=True)
-    updater.ROOT = str(folder)  # its version/update files live here, not in /
+    # its version/update files live here, not in / (esp32/ isn't type-checked: ty sees ROOT = "" as a Literal)
+    updater.ROOT = str(folder)  # ty: ignore[invalid-assignment]
     machine.on_tone = Speaker().play
     config = {
         "board": board,

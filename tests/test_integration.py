@@ -10,6 +10,8 @@ import contextlib
 import json
 import socket
 import threading
+from collections.abc import AsyncIterator, Callable
+from pathlib import Path
 
 import app as board_app  # esp32/app.py
 import machine  # tools/sim/machine.py
@@ -18,6 +20,7 @@ import pytest
 import updater as board_updater  # esp32/updater.py
 
 from fog.board import BoardLink
+from pianocore.crypto import Keys
 from pianocore.kv_repo import KVRepo
 from tests.core.test_repos import check_repo_contract
 
@@ -30,7 +33,7 @@ def free_port() -> int:
         return s.getsockname()[1]
 
 
-async def wait_for(cond, secs=10.0):
+async def wait_for(cond: Callable[[], object], secs: float = 10.0) -> bool:
     for _ in range(int(secs * 20)):
         if cond():
             return True
@@ -39,7 +42,7 @@ async def wait_for(cond, secs=10.0):
 
 
 @pytest.fixture
-async def broker():
+async def broker() -> AsyncIterator[int]:
     port = free_port()
     b = amqtt_broker.Broker(
         {
@@ -55,7 +58,7 @@ async def broker():
 class BoardThread:
     """The board's firmware running its MQTT session in a thread, until stop()."""
 
-    def __init__(self, port, folder, abrupt=False):
+    def __init__(self, port: int, folder: Path, abrupt: bool = False) -> None:
         self.stop_flag = threading.Event()
         self.tones = []
         machine.on_tone = self.tones.append
@@ -71,13 +74,14 @@ class BoardThread:
         real_keepalive, real_close = board_mqtt.MQTT.keepalive, board_mqtt.MQTT.close
         flag = self.stop_flag
 
-        def keepalive(client):
+        def keepalive(client: board_mqtt.MQTT) -> None:
             if flag.is_set():
                 raise OSError("test over")
             real_keepalive(client)
 
-        def close(client):
+        def close(client: board_mqtt.MQTT) -> None:
             if abrupt:  # vanish without DISCONNECT: the broker must publish the last will
+                assert client.sock is not None
                 client.sock.close()
             else:
                 real_close(client)
@@ -89,11 +93,11 @@ class BoardThread:
         self.thread = threading.Thread(target=self._run, daemon=True)
         self.thread.start()
 
-    def _run(self):
+    def _run(self) -> None:
         with contextlib.suppress(OSError):
             self.board.session()
 
-    def stop(self):
+    def stop(self) -> None:
         self.stop_flag.set()
         self.thread.join(5)
         for cls, name, fn in self._saved:
@@ -103,12 +107,12 @@ class BoardThread:
 
 
 @pytest.fixture
-def board_root(tmp_path, monkeypatch):
+def board_root(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     monkeypatch.setattr(board_updater, "ROOT", str(tmp_path))
     return tmp_path
 
 
-async def test_board_and_pc_through_a_real_broker(broker, board_root, keys):
+async def test_board_and_pc_through_a_real_broker(broker: int, board_root: Path, keys: Keys) -> None:
     # A freshly installed version on trial: reaching the PC must make it permanent
     (board_root / "update.json").write_text(json.dumps({"trial": "abc", "boots": 1}))
     link = BoardLink("itest")
@@ -126,7 +130,7 @@ async def test_board_and_pc_through_a_real_broker(broker, board_root, keys):
         pc.cancel()
 
 
-async def test_the_last_will_tells_the_pc_when_the_board_vanishes(broker, board_root):
+async def test_the_last_will_tells_the_pc_when_the_board_vanishes(broker: int, board_root: Path) -> None:
     link = BoardLink("itest")
     pc = asyncio.create_task(link.run("127.0.0.1", broker, "", ""))
     board = BoardThread(broker, board_root, abrupt=True)

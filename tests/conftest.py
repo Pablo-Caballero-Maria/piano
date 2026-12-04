@@ -10,7 +10,7 @@ import pytest  # noqa: E402  (after upy.install())
 
 from pianocore.crypto import Keys  # noqa: E402  (after upy.install())
 from pianocore.kv_repo import KVRepo, MemoryKV  # noqa: E402  (after upy.install())
-from pianocore.repo import MemoryRepo  # noqa: E402  (after upy.install())
+from pianocore.repo import MemoryRepo, Repo  # noqa: E402  (after upy.install())
 
 
 @pytest.fixture
@@ -19,6 +19,6 @@ def keys() -> Keys:
 
 
 @pytest.fixture(params=["memory", "kv"])
-def repo(request, keys):
+def repo(request: pytest.FixtureRequest, keys: Keys) -> Repo:
     """Each repository implementation that runs without a network (Atlas: tests/core/test_mongo.py)."""
     return MemoryRepo() if request.param == "memory" else KVRepo(MemoryKV(), keys)

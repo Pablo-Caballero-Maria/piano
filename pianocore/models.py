@@ -37,15 +37,17 @@ def now_ms() -> int:
     return int(time.time() * 1000)
 
 
+@dataclass
 class _Record:
-    """Conversion to and from the plain dicts that get sealed and stored."""
+    """Conversion to and from the plain dicts that get sealed and stored (a dataclass without fields, so
+    that the type checker knows ``asdict`` and ``fields`` apply to every record)."""
 
     def to_dict(self) -> dict[str, Any]:
-        return asdict(self)  # type: ignore[call-overload]
+        return asdict(self)
 
     @classmethod
     def from_dict(cls, d: dict[str, Any]) -> Self:
-        names = {f.name for f in fields(cls)}  # type: ignore[arg-type]
+        names = {f.name for f in fields(cls)}
         return cls(**{k: v for k, v in d.items() if k in names})
 
 

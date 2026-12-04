@@ -19,7 +19,7 @@ Every request carries ``Authorization: Bearer <Better Auth's signed session toke
 
 # No `from __future__ import annotations` here: FastAPI must see the real types of the
 # dependencies defined inside make_router().
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Body, Depends, FastAPI, Header, Request
@@ -42,7 +42,7 @@ def install_error_handlers(app: FastAPI) -> None:
         return JSONResponse({"error": str(e)}, status_code=400)
 
 
-def make_router(get_service: Callable[..., Service]) -> APIRouter:
+def make_router(get_service: Callable[..., Service | Awaitable[Service]]) -> APIRouter:
     """The router; ``get_service`` is a FastAPI dependency that returns the Service to use."""
     router = APIRouter(prefix="/api")
     ServiceDep = Annotated[Service, Depends(get_service)]

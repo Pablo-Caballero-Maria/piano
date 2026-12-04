@@ -3,6 +3,7 @@
 import importlib.util
 import json
 import os
+from types import ModuleType
 
 import pytest
 from fastapi.testclient import TestClient
@@ -17,11 +18,18 @@ from tests.better_auth import bearer, http_sign_up
 PREFIX = "/api/internal/accounts"
 
 
-@pytest.fixture
-def client(monkeypatch):
-    spec = importlib.util.spec_from_file_location("vercel_api", "api/index.py")
+def load_api(name: str) -> ModuleType:
+    """A fresh copy of api/index.py (the Vercel function), as module ``name``."""
+    spec = importlib.util.spec_from_file_location(name, "api/index.py")
+    assert spec is not None and spec.loader is not None
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
+    return mod
+
+
+@pytest.fixture
+def client(monkeypatch: pytest.MonkeyPatch) -> TestClient:
+    mod = load_api("vercel_api")
     monkeypatch.setenv("PIANO_DATA_KEY", new_system_key())
     monkeypatch.setenv("ABLY_API_KEY", "app1.key1:secret")
     svc = Service(MemoryRepo(), Keys.from_text(os.environ["PIANO_DATA_KEY"]))
@@ -31,7 +39,7 @@ def client(monkeypatch):
     return c
 
 
-def test_online_api_and_ably_tokens(client):
+def test_online_api_and_ably_tokens(client: TestClient) -> None:
     assert client.get("/api/config").json() == {"mode": "online", "realtime": "ably"}
     assert client.post("/api/ably/token").status_code == 401
     token = http_sign_up(client, client.keys, "teach", "teacher", prefix=PREFIX)
@@ -40,17 +48,15 @@ def test_online_api_and_ably_tokens(client):
     assert json.loads(tr["capability"]) == ably.capability(Session("x", "teach", "teacher"))
 
 
-def test_a_missing_setting_is_reported(client, monkeypatch):
+def test_a_missing_setting_is_reported(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("ABLY_API_KEY")
     token = http_sign_up(client, client.keys, "ana", prefix=PREFIX)
     r = client.post("/api/ably/token", headers=bearer(token))
     assert r.status_code == 503 and "ABLY_API_KEY" in r.json()["error"]
 
 
-def test_bad_settings_are_reported_without_their_values(monkeypatch):
-    spec = importlib.util.spec_from_file_location("vercel_api2", "api/index.py")
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
+def test_bad_settings_are_reported_without_their_values(monkeypatch: pytest.MonkeyPatch) -> None:
+    mod = load_api("vercel_api2")
     client = TestClient(mod.app, raise_server_exceptions=False)
     monkeypatch.setenv("PIANO_DATA_KEY", '"not-base64 secret"')
     monkeypatch.setenv("MONGODB_URI", "mongodb+srv://user:hunter2@nowhere.invalid/")
