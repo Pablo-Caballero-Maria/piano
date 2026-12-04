@@ -10,7 +10,7 @@ from pianocore.service import Service
 from tests.better_auth import new_session, sign, sign_up
 
 
-def test_signed_tokens(keys):
+def test_signed_tokens(keys: Keys) -> None:
     signed = sign(keys, "abc123")
     assert verify_signed_token(keys, signed) == "abc123"
     assert "%" in signed  # URL-encoded, like Better Auth's (its signature's base64 has = + /)
@@ -21,7 +21,7 @@ def test_signed_tokens(keys):
         assert verify_signed_token(keys, bad) is None
 
 
-def test_bearer_header():
+def test_bearer_header() -> None:
     assert bearer("Bearer abc") == "abc"
     assert bearer("bearer  abc ") == "abc"
     assert bearer("Basic abc") is None
@@ -29,12 +29,12 @@ def test_bearer_header():
     assert bearer("Bearer ") is None
 
 
-def test_session_ids_hide_the_token():
+def test_session_ids_hide_the_token() -> None:
     assert session_id("abc") != "abc" and len(session_id("abc")) == 32
     assert session_id("abc") == session_id("abc") != session_id("abd")
 
 
-async def test_reading_sessions(keys):
+async def test_reading_sessions(keys: Keys) -> None:
     repo = MemoryRepo()
     svc = Service(repo, keys)
     signed = await sign_up(svc, "Ana", "teacher")
@@ -47,7 +47,7 @@ async def test_reading_sessions(keys):
     assert await svc.sessions.read(signed) is None
 
 
-async def test_answers_are_cached_for_a_while(keys):
+async def test_answers_are_cached_for_a_while(keys: Keys) -> None:
     now = {"t": 0.0}
     repo = MemoryRepo()
     svc = Service(repo, keys)

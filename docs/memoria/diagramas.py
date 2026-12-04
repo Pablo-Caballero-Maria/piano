@@ -11,7 +11,9 @@ from __future__ import annotations
 import html
 import shutil
 import subprocess
+from collections.abc import Sequence
 from pathlib import Path
+from typing import Literal
 
 AQUI = Path(__file__).resolve().parent
 FUENTE = "Noto Sans, Liberation Sans, sans-serif"
@@ -24,6 +26,9 @@ NARANJA = ("#FFF7ED", "#C2410C")  # la placa y el zumbador
 NOTA = ("#FEF9C3", "#CA8A04")  # notas de los diagramas de secuencia
 ORO = "#B45309"
 
+type Punto = tuple[float, float]
+type Ancla = Literal["start", "middle", "end"]
+
 
 def ancho(texto: str, tam: float, negrita: bool = False) -> float:
     """Ancho aproximado de un texto en Noto Sans."""
@@ -31,17 +36,40 @@ def ancho(texto: str, tam: float, negrita: bool = False) -> float:
 
 
 class Lienzo:
-    def __init__(self, w: int, h: int):
-        self.w, self.h, self.partes = w, h, []
+    def __init__(self, w: int, h: int) -> None:
+        self.w, self.h = w, h
+        self.partes: list[str] = []
 
-    def rect(self, x, y, w, h, fondo="#FFFFFF", borde=LINEA, grosor=1.5, rx=10, guiones=False):
+    def rect(
+        self,
+        x: float,
+        y: float,
+        w: float,
+        h: float,
+        fondo: str = "#FFFFFF",
+        borde: str = LINEA,
+        grosor: float = 1.5,
+        rx: float = 10,
+        guiones: bool = False,
+    ) -> None:
         d = ' stroke-dasharray="6 4"' if guiones else ""
         self.partes.append(
             f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{rx}" fill="{fondo}" '
             f'stroke="{borde}" stroke-width="{grosor}"{d}/>'
         )
 
-    def texto(self, x, y, s, tam=12.5, negrita=False, color=TINTA, ancla="start", giro=None, mono=False):
+    def texto(
+        self,
+        x: float,
+        y: float,
+        s: str,
+        tam: float = 12.5,
+        negrita: bool = False,
+        color: str = TINTA,
+        ancla: Ancla = "start",
+        giro: float | None = None,
+        mono: bool = False,
+    ) -> None:
         g = f' transform="rotate({giro} {x} {y})"' if giro is not None else ""
         familia = "Noto Sans Mono, monospace" if mono else FUENTE
         peso = ' font-weight="700"' if negrita else ""
@@ -52,34 +80,42 @@ class Lienzo:
 
     def caja(
         self,
-        x,
-        y,
-        w,
-        h,
-        titulo,
-        lineas=(),
-        fondo="#FFFFFF",
-        borde=LINEA,
-        tam_t=15,
-        tam_l=12.5,
-        centrar=False,
-        rx=10,
-        grosor=1.5,
-        color_l=SUAVE,
-    ):
+        x: float,
+        y: float,
+        w: float,
+        h: float,
+        titulo: str,
+        lineas: Sequence[str] = (),
+        fondo: str = "#FFFFFF",
+        borde: str = LINEA,
+        tam_t: float = 15,
+        tam_l: float = 12.5,
+        centrar: bool = False,
+        rx: float = 10,
+        grosor: float = 1.5,
+        color_l: str = SUAVE,
+    ) -> None:
         self.rect(x, y, w, h, fondo, borde, grosor, rx)
         alto = tam_t * 1.35 + len(lineas) * tam_l * 1.45
         cy = y + (h - alto) / 2 + tam_t
+        ancla: Ancla
         tx, ancla = (x + w / 2, "middle") if centrar else (x + 14, "start")
         self.texto(tx, cy, titulo, tam_t, True, TINTA, ancla)
         for i, linea in enumerate(lineas):
             self.texto(tx, cy + tam_t * 0.4 + (i + 1) * tam_l * 1.45, linea, tam_l, False, color_l, ancla)
 
-    def zona(self, x, y, w, h, nombre, colores):
+    def zona(self, x: float, y: float, w: float, h: float, nombre: str, colores: tuple[str, str]) -> None:
         self.rect(x, y, w, h, colores[0], colores[1], 1.5, 14)
         self.texto(x + 18, y + 26, nombre.upper(), 13, True, "#6B7280")
 
-    def flecha(self, puntos, doble=False, guiones=False, color=LINEA, grosor=1.6):
+    def flecha(
+        self,
+        puntos: Sequence[Punto],
+        doble: bool = False,
+        guiones: bool = False,
+        color: str = LINEA,
+        grosor: float = 1.6,
+    ) -> None:
         d = " ".join(f"{x},{y}" for x, y in puntos)
         extra = ' marker-start="url(#ini)"' if doble else ""
         g = ' stroke-dasharray="6 4"' if guiones else ""
@@ -88,14 +124,26 @@ class Lienzo:
             f'stroke-linejoin="round" marker-end="url(#fin)"{extra}{g}/>'
         )
 
-    def linea(self, puntos, color=LINEA, grosor=1.6, guiones=False):
+    def linea(
+        self, puntos: Sequence[Punto], color: str = LINEA, grosor: float = 1.6, guiones: bool = False
+    ) -> None:
         d = " ".join(f"{x},{y}" for x, y in puntos)
         g = ' stroke-dasharray="5 5"' if guiones else ""
         self.partes.append(
             f'<polyline points="{d}" fill="none" stroke="{color}" stroke-width="{grosor}"{g}/>'
         )
 
-    def etiqueta(self, x, y, lineas, tam=11.5, ancla="middle", fondo="#FFFFFF", giro=None, mono=False):
+    def etiqueta(
+        self,
+        x: float,
+        y: float,
+        lineas: str | Sequence[str],
+        tam: float = 11.5,
+        ancla: Ancla = "middle",
+        fondo: str = "#FFFFFF",
+        giro: float | None = None,
+        mono: bool = False,
+    ) -> None:
         """Texto sobre una flecha, con fondo para que se lea encima de las líneas."""
         if isinstance(lineas, str):
             lineas = [lineas]
@@ -113,7 +161,7 @@ class Lienzo:
         for i, s in enumerate(lineas):
             self.texto(x, y + i * tam * 1.3, s, tam, False, "#374151", ancla, giro, mono)
 
-    def rombo(self, cx, cy, w, h, texto, tam=12.5):
+    def rombo(self, cx: float, cy: float, w: float, h: float, texto: str, tam: float = 12.5) -> None:
         p = f"{cx},{cy - h / 2} {cx + w / 2},{cy} {cx},{cy + h / 2} {cx - w / 2},{cy}"
         self.partes.append(f'<polygon points="{p}" fill="#FFFFFF" stroke="{LINEA}" stroke-width="1.5"/>')
         self.texto(cx, cy + tam * 0.35, texto, tam, True, TINTA, "middle")
@@ -254,7 +302,7 @@ def modulos() -> Lienzo:
     c.texto(378, 86, "fog/ y pianocore/ · Python", 12, color=SUAVE)
     c.texto(938, 86, "esp32/ · MicroPython", 12, color=SUAVE)
 
-    def m(x, y, w, t, s):
+    def m(x: float, y: float, w: float, t: str, s: str) -> None:
         c.caja(x, y, w, 58, t, [s], tam_t=13.5, tam_l=11.5)
 
     filas = [110, 186, 262, 338, 414, 490, 566, 642]
@@ -408,18 +456,20 @@ def secuencia() -> Lienzo:
         )
         c.linea([(x, 80), (x, 670)], "#94A3B8", 1.4, guiones=True)
 
-    def paso(n, x, y):
+    def paso(n: int, x: float, y: float) -> None:
         c.partes.append(f'<circle cx="{x}" cy="{y}" r="11" fill="{LINEA}"/>')
         c.texto(x, y + 4.5, str(n), 12, True, "#FFFFFF", "middle")
 
-    def nota(n, x, y, lineas, w=200):
+    def nota(n: int, x: float, y: float, lineas: Sequence[str], w: float = 200) -> None:
         h = 16 + len(lineas) * 17
         c.rect(x - w / 2, y - h / 2, w, h, NOTA[0], NOTA[1], 1.2, 6)
         for i, s in enumerate(lineas):
             c.texto(x + 8, y - h / 2 + 22 + i * 17, s, 12, False, TINTA, "middle")
         paso(n, x - w / 2 + 2, y - h / 2 + 2)
 
-    def mensaje(n, x1, x2, y, lineas, mono=True):
+    def mensaje(
+        n: int, x1: float, x2: float, y: float, lineas: str | Sequence[str], mono: bool = True
+    ) -> None:
         lineas = [lineas] if isinstance(lineas, str) else lineas
         c.flecha([(x1, y), (x2 - 2, y)])
         c.etiqueta((x1 + x2) / 2 + 12, y - 17 - 15 * (len(lineas) - 1), lineas, 11.5, mono=mono)
@@ -443,13 +493,21 @@ def actualizaciones() -> Lienzo:
     c.texto(370, 26, "PC DEL PROFESOR · fog/updater.py", 13, True, "#6B7280", "middle")
     c.texto(880, 26, "PLACA ESP32 · esp32/ota.py, main.py", 13, True, "#6B7280", "middle")
 
-    def paso(cx, y, lineas, h=58, w=360, fondo="#FFFFFF", borde=LINEA):
+    def paso(
+        cx: float,
+        y: float,
+        lineas: Sequence[str],
+        h: float = 58,
+        w: float = 360,
+        fondo: str = "#FFFFFF",
+        borde: str = LINEA,
+    ) -> None:
         c.rect(cx - w / 2, y, w, h, fondo, borde, 1.5, 10)
         y0 = y + h / 2 - (len(lineas) - 1) * 9 + 4.5
         for i, s in enumerate(lineas):
             c.texto(cx, y0 + i * 18, s, 12.5, i == 0 and len(lineas) == 1, TINTA, "middle")
 
-    def salida(x, y, lineas, w=150):
+    def salida(x: float, y: float, lineas: Sequence[str], w: float = 150) -> None:
         h = 14 + len(lineas) * 17
         c.rect(x, y - h / 2, w, h, "#F3F4F6", "#9CA3AF", 1.2, 8)
         for i, s in enumerate(lineas):
@@ -537,7 +595,17 @@ def actualizaciones() -> Lienzo:
 def datos() -> Lienzo:
     c = Lienzo(1200, 520)
 
-    def caja(x, y, w, h, titulo, lineas, clave=False, fondo="#FFFFFF", borde=LINEA):
+    def caja(
+        x: float,
+        y: float,
+        w: float,
+        h: float,
+        titulo: str,
+        lineas: Sequence[str],
+        clave: bool = False,
+        fondo: str = "#FFFFFF",
+        borde: str = LINEA,
+    ) -> None:
         """Título arriba, la marca de la clave del sistema debajo (si la tiene) y el texto."""
         c.rect(x, y, w, h, fondo, borde, 1.5, 10)
         c.texto(x + 16, y + 32, titulo, 15, True)

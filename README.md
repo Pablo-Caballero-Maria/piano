@@ -373,7 +373,7 @@ flowchart LR
 uv run pytest -q                     # Python: core, PC, board code (on CPython), integration
 uv run pytest --cov                  # the same, with coverage (pytest-cov; htmlcov/ with --cov-report=html)
 uv run ruff format . && uv run ruff check .
-uv run ty check                      # types (ty; Python 3.12, without esp32/ and tests/board/)
+uv run ty check                      # types (ty 1.1; Python 3.12, without the MicroPython code)
 PIANO_TEST_MONGODB_URI=… uv run pytest tests/core/test_mongo.py   # against a real MongoDB (throwaway db)
 
 cd web                               # the website (details in web/README.md); `uv run --group web`
@@ -390,6 +390,11 @@ npm run build && npm run test:e2e    # the static site, then Playwright in Chrom
   (aiomqtt) through a real broker (amqtt): storage, buzzer, last will, keeping a new version.
 - `tests/fog/test_app.py` drives the PC app end to end (REST, WebSocket) with the board's real
   storage code; `tests/fog/test_updater.py` runs self-updates against throwaway git repos.
+- Types: ty with the same profile as the other projects with Python, its default rules plus
+  `missing-type-argument`, `possibly-missing-attribute`, `possibly-missing-import`,
+  `possibly-unresolved-reference` and `disjoint-cast`, warnings counting as errors (`[tool.ty]` in
+  `pyproject.toml`); Ruff's `ANN` asks for every signature to be annotated, tests included. The MicroPython
+  code (`esp32/`, `tests/board/`, `buzzer.py`) is left out: CPython's typeshed doesn't describe its modules.
 - FastAPI modules with dependencies defined inside functions must not use
   `from __future__ import annotations` (FastAPI then can't resolve them: 422 errors).
 
@@ -399,7 +404,7 @@ Every push and pull request runs on [GitHub Actions](https://github.com/Pablo-Ca
 
 ```mermaid
 flowchart LR
-    P(["push / PR"]) --> PY["Python<br/>Ruff · pytest + coverage<br/>(real MongoDB, amqtt broker)"]
+    P(["push / PR"]) --> PY["Python<br/>Ruff · ty · pytest + coverage<br/>(real MongoDB, amqtt broker)"]
     P --> W["Website<br/>tsc · ESLint · Prettier<br/>Vitest + coverage · next build"]
     W --> E["End to end<br/>Playwright in Chrome<br/>against fog demo"]
     P --> C["CodeQL<br/>Python · TS · workflows"]

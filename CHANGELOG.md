@@ -6,6 +6,17 @@ All notable changes to ESP32 Piano are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- **Python types with ty 1.1, checked in CI, with the same profile as the other projects with Python**:
+  `[tool.ty.rules]` adds `missing-type-argument`, `possibly-missing-attribute`, `possibly-missing-import`,
+  `possibly-unresolved-reference` and `disjoint-cast` to the default rules, and warnings count as errors. Ruff's
+  `ANN` asks for every signature to be annotated: the tests, the tools (the MicroPython stand-ins in `tools/sim`
+  included) and the report's diagram script are annotated. The 35 diagnostics ty used to report are fixed: the
+  routers take sync or async service dependencies, records are dataclasses for the type checker too, the simulator
+  patches MicroPython's names through each module's `__dict__`, and the tests check optional results before using
+  them. Nothing changes for the board (`esp32/` is untouched) or the classroom.
+
 ### Added
 
 - A background **Web Worker** for the website (`web/src/worker/`, called through Comlink): the PBKDF2 key sent

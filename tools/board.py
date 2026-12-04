@@ -25,6 +25,7 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+from typing import Any
 from urllib.parse import urlparse
 
 PROJECT = Path(__file__).resolve().parent.parent
@@ -89,7 +90,7 @@ def board_files() -> list[tuple[str, str]]:
     ]
 
 
-def board_config(env: dict[str, str]) -> dict:
+def board_config(env: dict[str, str]) -> dict[str, Any]:
     missing = [k for k in ("WIFI_SSID", "MQTT_BOARD_PASSWORD") if not env.get(k)]
     if missing:
         sys.exit("Set these in .env first: " + ", ".join(missing))

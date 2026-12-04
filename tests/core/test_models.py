@@ -11,7 +11,7 @@ from pianocore.models import (
 )
 
 
-def test_usernames_roles_and_password_hashes():
+def test_usernames_roles_and_password_hashes() -> None:
     assert check_username("ana_1.x-y") == "ana_1.x-y"
     for bad in ("ab", "a" * 33, "bad name", "ñandú", None, 5):
         with pytest.raises(Invalid):
@@ -25,13 +25,13 @@ def test_usernames_roles_and_password_hashes():
             check_password_hash(salt, hash)
 
 
-def test_sessions_expire():
+def test_sessions_expire() -> None:
     s = AuthSession(sid="s", id="i", token="t", uid="u", expires=1000, created=1, updated=1)
     assert s.expired(now=1000) and not s.expired(now=999)
     assert AuthSession.from_dict(s.to_dict()) == s
 
 
-def test_melody_validation():
+def test_melody_validation() -> None:
     m = check_melody(
         {"name": "  Ode   to  joy ", "bpm": 120, "notes": " 64:0:1  64:1:0.5 ", "length": 2, "public": 1}
     )
@@ -50,7 +50,7 @@ def test_melody_validation():
             check_melody(bad)
 
 
-def test_melody_views():
+def test_melody_views() -> None:
     m = Melody(
         id="a" * 32,
         owner="u",

@@ -31,8 +31,8 @@ class Handler(BaseHTTPRequestHandler):
 
     do_GET = do_POST = _answer
 
-    def log_message(self, *args: object) -> None:
-        print("request", *args, flush=True)
+    def log_message(self, format: str, *args: object) -> None:
+        print("request", format, *args, flush=True)
 
 
 HTTPServer(("127.0.0.1", int(sys.argv[1])), Handler).serve_forever()

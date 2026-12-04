@@ -3,7 +3,7 @@ import pytest
 from fog.buzzer_queue import BuzzerQueue, QueueError
 
 
-def test_first_come_first_served_without_a_lesson():
+def test_first_come_first_served_without_a_lesson() -> None:
     q = BuzzerQueue()
     assert q.holder is None
     q.join("ana")
@@ -23,7 +23,7 @@ def test_first_come_first_served_without_a_lesson():
         q.move("nobody", 0)
 
 
-def test_a_live_teacher_plays_or_hands_it_over():
+def test_a_live_teacher_plays_or_hands_it_over() -> None:
     q = BuzzerQueue(waiting=["ana"])
     q.go_live("teach")
     assert q.holder == "teach"  # the queue waits during the lesson
@@ -42,7 +42,7 @@ def test_a_live_teacher_plays_or_hands_it_over():
     assert q.holder == "ana" and q.granted is None
 
 
-def test_the_teacher_leaving_ends_the_lesson():
+def test_the_teacher_leaving_ends_the_lesson() -> None:
     q = BuzzerQueue()
     q.go_live("teach")
     q.grant("teach", "bob")

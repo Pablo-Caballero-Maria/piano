@@ -11,6 +11,7 @@ Pure state, no I/O: :mod:`fog.classroom` applies it and tells everyone what chan
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from typing import Any
 
 
 class QueueError(Exception):
@@ -30,7 +31,7 @@ class BuzzerQueue:
             return self.granted or self.live_teacher
         return self.waiting[0] if self.waiting else None
 
-    def snapshot(self) -> dict:
+    def snapshot(self) -> dict[str, Any]:
         return {
             "holder": self.holder,
             "live": self.live_teacher,

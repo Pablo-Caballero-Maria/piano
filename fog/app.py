@@ -26,7 +26,7 @@ import asyncio
 import contextlib
 import logging
 import re
-from collections.abc import AsyncIterator
+from collections.abc import AsyncGenerator
 from dataclasses import dataclass, field
 from typing import Annotated, Any
 
@@ -190,7 +190,7 @@ def create_app(settings: Settings | None = None, fog: Fog | None = None, backgro
     fog = fog or Fog.build(settings, auth=True)
 
     @contextlib.asynccontextmanager
-    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
         if fog.auth:
             fog.auth.start()
         if background:

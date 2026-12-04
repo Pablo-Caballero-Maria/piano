@@ -22,7 +22,7 @@ env:
 
 jobs:
   python:
-    name: Python · lint and tests
+    name: Python · lint, types and tests
     runs-on: ubuntu-latest
     outputs:
       coverage: ${{ steps.coverage.outputs.percent }}
@@ -47,6 +47,8 @@ jobs:
         run: uv run ruff check --output-format=github .
       - name: Ruff (formatting)
         run: uv run ruff format --check .
+      - name: ty (types)
+        run: uv run ty check --output-format=github
       - name: pytest with coverage (core, fog app, board firmware, MQTT integration, MongoDB)
         run: uv run pytest --cov --cov-report=term --cov-report=xml --cov-report=html -p no:cacheprovider
       - name: Coverage summary

@@ -1,38 +1,44 @@
+from typing import Any
+
 import pytest
 
-from fog.classroom import Classroom
+from fog.classroom import Classroom, Member
 from pianocore.auth import Session
 
 
 class Phone:
-    def __init__(self, name, role="student"):
+    def __init__(self, name: str, role: str = "student") -> None:
         self.session = Session(uid="id-" + name, username=name, role=role)
-        self.got: list[dict] = []
+        self.got: list[dict[str, Any]] = []
 
-    async def send(self, msg):
+    async def send(self, msg: dict[str, Any]) -> None:
         self.got.append(msg)
 
-    def last(self, kind):
+    def last(self, kind: str) -> dict[str, Any]:
         return [m for m in self.got if m["t"] == kind][-1]
 
 
-@pytest.fixture
-def room():
-    tones = []
+class Room(Classroom):
+    tones: list[int]  # what the buzzer was asked to play
 
-    async def tone(freq):
+
+@pytest.fixture
+def room() -> Room:
+    tones: list[int] = []
+
+    async def tone(freq: int) -> None:
         tones.append(freq)
 
-    r = Classroom(tone=tone, board_status=lambda: {"online": True})
+    r = Room(tone=tone, board_status=lambda: {"online": True})
     r.tones = tones
     return r
 
 
-async def join(room, phone, mode="piano"):
+async def join(room: Room, phone: Phone, mode: str = "piano") -> Member:
     return await room.join(phone.session, phone.send, mode)
 
 
-async def test_the_teacher_sees_who_is_here_and_what_they_do(room):
+async def test_the_teacher_sees_who_is_here_and_what_they_do(room: Room) -> None:
     teacher, ana = Phone("teach", "teacher"), Phone("ana")
     t = await join(room, teacher)
     a = await join(room, ana, "studio")
@@ -49,7 +55,7 @@ async def test_the_teacher_sees_who_is_here_and_what_they_do(room):
     assert t.id in room.members
 
 
-async def test_a_lesson_reaches_every_student_and_the_buzzer(room):
+async def test_a_lesson_reaches_every_student_and_the_buzzer(room: Room) -> None:
     teacher, ana, bob = Phone("teach", "teacher"), Phone("ana"), Phone("bob")
     t, a = await join(room, teacher), await join(room, ana)
     await join(room, bob)
@@ -83,7 +89,7 @@ async def test_a_lesson_reaches_every_student_and_the_buzzer(room):
     assert ana.last("lesson")["live"] is None and room.studio is None
 
 
-async def test_the_queue_without_a_lesson(room):
+async def test_the_queue_without_a_lesson(room: Room) -> None:
     teacher, ana, bob = Phone("teach", "teacher"), Phone("ana"), Phone("bob")
     t, a, b = await join(room, teacher), await join(room, ana), await join(room, bob)
     await room.handle(a, {"t": "queue.join"})
@@ -107,7 +113,7 @@ async def test_the_queue_without_a_lesson(room):
     assert "Unknown" in teacher.last("error")["message"]
 
 
-async def test_the_live_teacher_leaving_ends_the_lesson(room):
+async def test_the_live_teacher_leaving_ends_the_lesson(room: Room) -> None:
     teacher, ana = Phone("teach", "teacher"), Phone("ana")
     t = await join(room, teacher)
     await join(room, ana)
@@ -116,15 +122,15 @@ async def test_the_live_teacher_leaving_ends_the_lesson(room):
     assert ana.last("lesson")["live"] is None and ana.last("buzzer")["holder"] is None
 
 
-async def test_lessons_are_relayed_to_students_at_home(room):
+async def test_lessons_are_relayed_to_students_at_home(room: Room) -> None:
     class Bridge:
-        def __init__(self):
+        def __init__(self) -> None:
             self.events = []
 
-        def publish(self, teacher, name, data):
+        def publish(self, teacher: str, name: str, data: dict[str, Any]) -> None:
             self.events.append((teacher, name, data))
 
-        def followers(self, teacher):
+        def followers(self, teacher: str) -> list[dict[str, Any]]:
             return [{"id": "ably:zoe", "name": "zoe", "role": "student", "remote": True}]
 
     room.bridge = Bridge()

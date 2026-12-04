@@ -1,6 +1,7 @@
 """tools/configure.py: the questions ./install.sh asks to fill in .env."""
 
 import stat
+from pathlib import Path
 
 import pytest
 
@@ -25,7 +26,7 @@ ABLY_API_KEY=
 class Answers:
     """Typed answers, by variable name (a list: one per time it's asked)."""
 
-    def __init__(self, **answers):
+    def __init__(self, **answers: str | list[str]) -> None:
         self.answers = {k: list(v) if isinstance(v, list) else [v] for k, v in answers.items()}
         self.asked, self.prompts, self.said = [], [], []
 
@@ -42,18 +43,18 @@ class Answers:
         self.said.append(text)
 
 
-def run(env, answers, everything=False):
+def run(env: EnvFile, answers: Answers, everything: bool = False) -> list[str]:
     return configure(env, everything, ask=answers, ask_secret=answers, say=answers.say)
 
 
 @pytest.fixture
-def paths(tmp_path):
+def paths(tmp_path: Path) -> tuple[Path, Path]:
     template = tmp_path / ".env.example"
     template.write_text(TEMPLATE)
     return tmp_path / ".env", template
 
 
-def test_first_time_asks_everything_and_writes_a_private_env(paths):
+def test_first_time_asks_everything_and_writes_a_private_env(paths: tuple[Path, Path]) -> None:
     path, template = paths
     key = new_system_key()
     answers = Answers(
@@ -82,7 +83,7 @@ def test_first_time_asks_everything_and_writes_a_private_env(paths):
     assert settings.board_id == "piano1"
 
 
-def test_an_empty_system_key_starts_a_new_system(paths):
+def test_an_empty_system_key_starts_a_new_system(paths: tuple[Path, Path]) -> None:
     path, template = paths
     env = EnvFile(path, template)
     answers = Answers(
@@ -94,7 +95,7 @@ def test_an_empty_system_key_starts_a_new_system(paths):
     assert any("new system key" in s for s in answers.said)
 
 
-def test_wrong_answers_are_asked_again(paths):
+def test_wrong_answers_are_asked_again(paths: tuple[Path, Path]) -> None:
     path, template = paths
     answers = Answers(
         PIANO_DATA_KEY=["not a key", new_system_key()],
@@ -113,7 +114,7 @@ def test_wrong_answers_are_asked_again(paths):
     assert any("needed" in s for s in answers.said)
 
 
-def test_later_runs_ask_only_what_is_missing(paths):
+def test_later_runs_ask_only_what_is_missing(paths: tuple[Path, Path]) -> None:
     path, _ = paths
     path.write_text(
         f"PIANO_DATA_KEY={new_system_key()}\nDUCKDNS_DOMAIN=aula\nDUCKDNS_TOKEN=\nWIFI_SSID=Aula\n"
@@ -125,7 +126,7 @@ def test_later_runs_ask_only_what_is_missing(paths):
     assert answers.asked == ["DUCKDNS_TOKEN"]  # not the optional ones, nor the WiFi password
 
 
-def test_asking_everything_again_keeps_values_on_enter(paths):
+def test_asking_everything_again_keeps_values_on_enter(paths: tuple[Path, Path]) -> None:
     path, _ = paths
     key = new_system_key()
     path.write_text(
@@ -150,7 +151,7 @@ def test_asking_everything_again_keeps_values_on_enter(paths):
     assert "secret1" not in shown and key not in shown  # …but secrets are never printed back
 
 
-def test_public_url():
+def test_public_url() -> None:
     assert public_url({}) == "https://localhost"
     assert public_url({"DUCKDNS_DOMAIN": "aula.duckdns.org"}) == "https://aula.duckdns.org"
     assert (
@@ -159,7 +160,7 @@ def test_public_url():
     )
 
 
-def test_values_with_line_breaks_are_refused(tmp_path):
+def test_values_with_line_breaks_are_refused(tmp_path: Path) -> None:
     env = EnvFile(tmp_path / ".env")
     with pytest.raises(ValueError):
         env.set("WIFI_SSID", "a\nPIANO_DATA_KEY=x")

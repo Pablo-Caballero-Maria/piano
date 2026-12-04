@@ -1,6 +1,8 @@
 """The teacher's PC app end to end (FastAPI TestClient), with the board's real storage code."""
 
 import json
+from collections.abc import Iterator
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
@@ -11,9 +13,12 @@ from fog.simboard import SimulatedBoard as LoopbackBoard
 from pianocore.crypto import new_system_key
 from tests.better_auth import http_sign_up
 
+#: The app's test client, the PC app behind it and its simulated board.
+type Setup = tuple[TestClient, Fog, LoopbackBoard]
+
 
 @pytest.fixture
-def setup(tmp_path):
+def setup(tmp_path: Path) -> Iterator[Setup]:
     board = LoopbackBoard(tmp_path)
     settings = Settings(data_key=new_system_key(), board_id="t1", repo_dir=REPO_DIR, auto_update=False)
     fog = Fog.build(settings, board=board.link)
@@ -22,21 +27,23 @@ def setup(tmp_path):
     board.close()
 
 
-def account(client, name, role="student"):
+def account(client: TestClient, name: str, role: str = "student") -> str:
     """Sign up the way Better Auth does: through the accounts API, and a signed session token."""
     return http_sign_up(client, client.app.state.fog.keys, name, role)
 
 
-def test_accounts_and_melodies_live_on_the_board(setup):
+def test_accounts_and_melodies_live_on_the_board(setup: Setup) -> None:
     client, _fog, board = setup
     token = account(client, "ana", "teacher")
-    assert any(k.startswith(b"s/") for k in board.store.db.keys())  # noqa: SIM118  (a btree)
+    db = board.store.db
+    assert db is not None
+    assert any(k.startswith(b"s/") for k in db.keys())  # noqa: SIM118  (a btree)
     auth = {"Authorization": "Bearer " + token}
     r = client.post(
         "/api/melodies", headers=auth, json={"name": "Ode", "bpm": 100, "notes": "64:0:1", "public": True}
     )
     assert r.status_code == 200
-    stored = board.store.db.get(b"m/" + r.json()["melody"]["id"].encode())
+    stored = db.get(b"m/" + r.json()["melody"]["id"].encode())
     assert stored and b"Ode" not in stored  # on the board, encrypted
     assert client.get("/api/config").json()["mode"] == "classroom"
     status = client.get("/api/status", headers=auth).json()
@@ -48,7 +55,7 @@ def test_accounts_and_melodies_live_on_the_board(setup):
     assert r.status_code == 503 and "offline" in r.json()["error"]
 
 
-def test_the_class_over_websockets(setup):
+def test_the_class_over_websockets(setup: Setup) -> None:
     client, _fog, board = setup
     teacher, student = account(client, "teach", "teacher"), account(client, "ana")
     with client.websocket_connect("/ws") as t, client.websocket_connect("/ws") as s:
@@ -68,25 +75,25 @@ def test_the_class_over_websockets(setup):
     assert 440 in board.tones
 
 
-def test_better_auth_is_reached_through_this_app(setup):
+def test_better_auth_is_reached_through_this_app(setup: Setup) -> None:
     client, _, _ = setup  # tests build the app without Better Auth's Node server
     r = client.post("/api/auth/sign-in/username", json={"username": "ana", "password": "x"})
     assert r.status_code == 503 and "starting" in r.json()["error"]
 
 
-def test_the_build_s_server_code_isn_t_served(setup):
+def test_the_build_s_server_code_isn_t_served(setup: Setup) -> None:
     client, _, _ = setup
     assert client.get("/_server/auth.mjs").status_code == 404
 
 
-def test_a_websocket_without_login_is_refused(setup):
+def test_a_websocket_without_login_is_refused(setup: Setup) -> None:
     client, _, _ = setup
     with client.websocket_connect("/ws") as ws:
         ws.send_json({"t": "hello", "token": "forged"})
         assert ws.receive_json() == {"t": "error", "message": "Log in to join the class"}
 
 
-def test_the_board_downloads_its_files_from_git(setup):
+def test_the_board_downloads_its_files_from_git(setup: Setup) -> None:
     client, _fog, _ = setup
     import subprocess
 

@@ -1,15 +1,21 @@
 """The same behaviour from every repository (memory, board key/value; Atlas in test_mongo.py)."""
 
+from typing import Any
+
+from pianocore.crypto import Keys
 from pianocore.models import AuthSession, Melody, User
+from pianocore.repo import Repo
 
 
-def user(uid="u1", name="ana", updated=1, **kw) -> User:
+def user(uid: str = "u1", name: str = "ana", updated: int = 1, **kw: Any) -> User:
     return User(
         uid=uid, username=name, role="student", salt="00", hash="11", created=1, updated=updated, **kw
     )
 
 
-def melody(mid, owner="u1", public=False, updated=1, deleted=False) -> Melody:
+def melody(
+    mid: str, owner: str = "u1", public: bool = False, updated: int = 1, deleted: bool = False
+) -> Melody:
     return Melody(
         id=mid,
         owner=owner,
@@ -26,11 +32,12 @@ def melody(mid, owner="u1", public=False, updated=1, deleted=False) -> Melody:
     )
 
 
-async def check_repo_contract(repo):
+async def check_repo_contract(repo: Repo) -> None:
     assert await repo.get_user("u1") is None
     await repo.put_user(user())
     await repo.put_user(user("u2", "bob", updated=5))
-    assert (await repo.get_user("u1")).username == "ana"
+    ana = await repo.get_user("u1")
+    assert ana is not None and ana.username == "ana"
     assert set(await repo.get_users(["u1", "u2", "nope"])) == {"u1", "u2"}
     assert {u.uid for u in await repo.all_users()} == {"u1", "u2"}
     await repo.delete_user("u2")
@@ -70,7 +77,8 @@ async def check_repo_contract(repo):
     await repo.put_session(s1)
     await repo.put_session(s2)
     await repo.put_session(session("3" * 32, "u2"))
-    assert (await repo.get_session(s1.sid)).token == s1.token
+    got = await repo.get_session(s1.sid)
+    assert got is not None and got.token == s1.token
     assert sorted(s.sid for s in await repo.sessions_of("u1")) == [s1.sid, s2.sid]
     await repo.delete_session(s1.sid)
     assert await repo.get_session(s1.sid) is None
@@ -84,11 +92,11 @@ def session(sid: str, uid: str) -> AuthSession:
     )
 
 
-async def test_repo_contract(repo):
+async def test_repo_contract(repo: Repo) -> None:
     await check_repo_contract(repo)
 
 
-async def test_board_store_holds_only_ciphertext(keys):
+async def test_board_store_holds_only_ciphertext(keys: Keys) -> None:
     from pianocore.kv_repo import KVRepo, MemoryKV
 
     kv = MemoryKV()
@@ -98,4 +106,5 @@ async def test_board_store_holds_only_ciphertext(keys):
     await repo.put_session(session("1" * 32, "u1"))
     assert all(b"secretname" not in v and b"60:0:1" not in v and b"tok" not in v for v in kv.data.values())
     assert not any("tok" in k for k in kv.data)  # session keys don't reveal tokens
-    assert await repo.free_bytes() < kv.capacity
+    free = await repo.free_bytes()
+    assert free is not None and free < kv.capacity
