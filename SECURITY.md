@@ -1,45 +1,48 @@
-# Security policy
+# Política de seguridad
 
-## Supported versions
+## Versiones con soporte
 
-| Version | Supported |
+| Versión | Soporte |
 | --- | :---: |
-| 1.0.x (latest, `main`) | ✅ |
-| < 1.0.0 | ❌ |
+| 1.3.x (la última, `main`) | ✅ |
+| < 1.3.0 | ❌ |
 
-Only the latest version on `main` gets fixes: the teacher's PCs update themselves from it.
+Solo la última versión de `main` recibe correcciones: los PC de los profesores se actualizan solos desde ella.
 
-## Reporting a vulnerability
+## Cómo comunicar una vulnerabilidad
 
 > [!IMPORTANT]
-> Please **do not open a public issue** for a security problem.
+> Por favor, **no abras una *issue* pública** para un problema de seguridad.
 
-Report it privately through GitHub: **[Report a vulnerability](https://github.com/Pablo-Caballero-Maria/piano/security/advisories/new)** (Security → Advisories →
-*Report a vulnerability*). Include:
+Comunícalo en privado a través de GitHub: **[Report a vulnerability](https://github.com/Pablo-Caballero-Maria/piano/security/advisories/new)**
+(*Security* → *Advisories* → *Report a vulnerability*). Incluye:
 
-1. what is affected (file, endpoint, MQTT topic, firmware module…) and the version or commit;
-2. how to reproduce it, step by step;
-3. the impact you expect (what an attacker could read, change or break);
-4. a fix or mitigation, if you have one in mind.
+1. qué está afectado (fichero, ruta de la API, tema MQTT, módulo del firmware…) y la versión o el commit;
+2. cómo reproducirlo, paso a paso;
+3. el impacto que esperas (qué podría leer, cambiar o romper un atacante);
+4. una corrección o mitigación, si se te ocurre alguna.
 
-I will acknowledge the report within **7 days**, keep you informed while I work on it, and credit you
-in the advisory and the [changelog](CHANGELOG.md) unless you prefer to stay anonymous.
+Responderemos al aviso en un plazo de **7 días**, te mantendremos al tanto mientras lo arreglamos y te
+mencionaremos en el aviso de seguridad y en el [historial de cambios](CHANGELOG.md), salvo que prefieras quedar en
+el anonimato.
 
-## Scope
+## Alcance
 
-- Encryption of stored records (AES-256-GCM, HKDF-derived keys) and the session tokens.
-- Authentication (PBKDF2 keys, HMAC-signed sessions) and anything that lets one account read or
-  change another's melodies.
-- MQTT: the broker ACLs and TLS between the teacher's PC and the boards.
-- The self-update path (GitHub → teacher's PC → board) and the board's rollback.
-- Secrets exposed in the repository (`PIANO_DATA_KEY`, `MONGODB_URI`, `ABLY_API_KEY`, DuckDNS
-  tokens). `.env` must never be committed.
+- El cifrado de los registros guardados (AES-256-GCM, con claves derivadas con HKDF) y los tokens de sesión.
+- La autenticación (claves PBKDF2, sesiones de Better Auth firmadas con HMAC) y cualquier cosa que permita a una
+  cuenta leer o cambiar las melodías de otra.
+- MQTT: las ACL del broker y el TLS entre el PC de la profesora y las placas.
+- El camino de las actualizaciones (GitHub → PC de la profesora → placa) y la vuelta atrás de la placa.
+- Secretos expuestos en el repositorio (`PIANO_DATA_KEY`, `MONGODB_URI`, `ABLY_API_KEY`, tokens de DuckDNS).
+  `.env` no debe subirse nunca.
 
-Out of scope: Bugs in the lesson flow or the Studio that have no security impact (open a normal issue).
+Fuera del alcance: errores en el flujo de la lección o en el Studio que no afecten a la seguridad (abre una
+*issue* normal).
 
-## What the repository already does
+## Lo que ya hace el repositorio
 
-- **Secret scanning** with push protection, so a commit containing a known token is blocked.
-- **Dependabot** alerts and security updates for the Python (uv) and npm dependencies and the GitHub
-  Actions, plus weekly version updates.
-- **CodeQL** analysis of the Python, TypeScript and workflow code on every push, pull request and week.
+- **Escaneo de secretos** con protección al hacer *push*, que bloquea un commit que contenga un token conocido.
+- Alertas y actualizaciones de seguridad de **Dependabot** para las dependencias de Python (uv) y npm y para las
+  GitHub Actions, además de actualizaciones de versión semanales.
+- Análisis de **CodeQL** del código Python, TypeScript y de los workflows en cada *push*, cada *pull request* y
+  cada semana.

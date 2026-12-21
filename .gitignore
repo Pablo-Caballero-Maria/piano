@@ -6,9 +6,6 @@ __pycache__/
 # Old Vercel-drop zip (no longer used: Vercel deploys from GitHub)
 piano-web.zip
 
-# Per-machine Claude Code settings
-.claude/settings.local.json
-
 # Node / Vercel (web/)
 node_modules/
 .vercel/

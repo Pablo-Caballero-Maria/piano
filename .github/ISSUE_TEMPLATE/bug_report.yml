@@ -1,64 +1,64 @@
-name: "Bug report"
-description: "Something doesn't work as it should."
-title: "[Bug] "
+name: "Informe de error"
+description: "Algo no funciona como debería."
+title: "[Error] "
 labels: ["bug"]
 body:
   - type: markdown
     attributes:
       value: |
-        Thanks for taking the time to report it! For a **security** problem, don't use this form: follow [SECURITY.md](../blob/main/SECURITY.md).
+        ¡Gracias por dedicar tiempo a informar del error! Si es un problema de **seguridad**, no uses este formulario: sigue [SECURITY.md](../blob/main/SECURITY.md).
   - type: dropdown
     id: where
     attributes:
-      label: "Where"
+      label: "Dónde"
       options:
-        - "The classroom (teacher's PC + board)"
-        - "The website online (Vercel)"
-        - "The ESP32 board / firmware"
-        - "install.sh or deploy/"
-        - "Updates from GitHub"
+        - "El aula (PC de la profesora + placa)"
+        - "La web por internet (Vercel)"
+        - "La placa ESP32 / el firmware"
+        - "install.sh o deploy/"
+        - "Las actualizaciones desde GitHub"
     validations:
       required: true
   - type: textarea
     id: what
     attributes:
-      label: "What happened"
-      description: "A clear description of the problem, with screenshots if they help."
+      label: "Qué ha pasado"
+      description: "Una descripción clara del problema, con capturas si ayudan."
     validations:
       required: true
   - type: textarea
     id: steps
     attributes:
-      label: "Steps to reproduce"
+      label: "Pasos para reproducirlo"
       placeholder: |
-        1. Go to …
-        2. Click …
-        3. See …
+        1. Ir a …
+        2. Pulsar …
+        3. Ver …
     validations:
       required: true
   - type: textarea
     id: expected
     attributes:
-      label: "What you expected"
+      label: "Qué esperabas"
     validations:
       required: true
   - type: input
     id: env
     attributes:
-      label: "Where it happened"
-      placeholder: "e.g. classroom (teacher's PC on Arch, board on MicroPython 1.29) or online (Vercel) on Android/Chrome"
+      label: "Dónde ocurrió"
+      placeholder: "p. ej. en el aula (PC de la profesora con Arch, placa con MicroPython 1.29) o por internet (Vercel) en Android/Chrome"
   - type: textarea
     id: logs
     attributes:
-      label: "Logs or console output"
-      description: "Remove any password, token or key before pasting."
+      label: "Logs o salida de la consola"
+      description: "Quita cualquier contraseña, token o clave antes de pegarlos."
       render: shell
   - type: checkboxes
     id: terms
     attributes:
-      label: "Before sending"
+      label: "Antes de enviarlo"
       options:
-        - label: "I searched the open and closed issues and this isn't reported yet."
+        - label: "He buscado en las issues abiertas y cerradas y todavía no está comunicado."
           required: true
-        - label: "I agree to follow the [code of conduct](../blob/main/CODE_OF_CONDUCT.md)."
+        - label: "Acepto seguir el [código de conducta](../blob/main/CODE_OF_CONDUCT.md)."
           required: true

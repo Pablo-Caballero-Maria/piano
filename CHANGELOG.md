@@ -1,201 +1,223 @@
-# Changelog
+# Historial de cambios
 
-All notable changes to ESP32 Piano are documented here. The format follows
-[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
-[Semantic Versioning](https://semver.org/). Every version is tagged (`vX.Y.Z`) in the repository.
+Aquí se documentan todos los cambios importantes de Piano ESP32. El formato sigue
+[Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa
+[versionado semántico](https://semver.org/lang/es/). Cada versión tiene su etiqueta (`vX.Y.Z`) en el repositorio.
 
-## [Unreleased]
+## [Sin publicar]
 
-### Changed
+### Añadido
 
-- **Python types with ty 1.1, checked in CI, with the same profile as the other projects with Python**:
-  `[tool.ty.rules]` adds `missing-type-argument`, `possibly-missing-attribute`, `possibly-missing-import`,
-  `possibly-unresolved-reference` and `disjoint-cast` to the default rules, and warnings count as errors. Ruff's
-  `ANN` asks for every signature to be annotated: the tests, the tools (the MicroPython stand-ins in `tools/sim`
-  included) and the report's diagram script are annotated. The 35 diagnostics ty used to report are fixed: the
-  routers take sync or async service dependencies, records are dataclasses for the type checker too, the simulator
-  patches MicroPython's names through each module's `__dict__`, and the tests check optional results before using
-  them. Nothing changes for the board (`esp32/` is untouched) or the classroom.
+- **Demostración**: un vídeo de una clase grabado en la web (`docs/demo/demo.mp4`, 83 s, con subtítulos), un clip
+  animado para el README (`docs/demo/demo.webp`) y capturas (`docs/img/`): el PC de la profesora, el móvil de una
+  alumna y lo que toca el buzzer de la placa (simulada con `python -m fog demo`), en una lección de piano, una del
+  Studio con un acorde y la cola del buzzer.
+- En la wiki, páginas nuevas de documentación técnica: **Módulos**, **API REST**, **Protocolos** (WebSocket de la
+  clase, MQTT, el protocolo binario del almacén, Ably y las actualizaciones), **Modelo de datos**,
+  **Demostración** e **Historia del proyecto**.
+- Un **Web Worker** en segundo plano para la web (`web/src/worker/`, al que se llama con Comlink): la clave PBKDF2
+  que se envía en lugar de la contraseña (100 000 rondas, en cada entrada y registro) y la línea de tiempo de la
+  reproducción del Studio, recalculada tras cada cambio mientras suena una melodía, se calculan fuera del hilo
+  principal de la página. El Studio obtiene su línea de tiempo a través de un `TimelineSource` (inmediato en los
+  tests, que no tienen workers).
 
-### Added
+### Cambiado
 
-- A background **Web Worker** for the website (`web/src/worker/`, called through Comlink): the PBKDF2 key sent
-  instead of the password (100 000 rounds, at every login and sign-up) and the Studio's playback timeline,
-  recomputed after every edit while a melody plays, are computed off the page's main thread. The Studio gets its
-  timeline through a `TimelineSource` (immediate in the tests, which have no workers).
+- **La documentación pasa al español**: el README (ahora con autores, una introducción motivada y el proyecto en
+  el marco del IoT), la wiki, `web/README.md`, este historial, `SECURITY.md`, el código de conducta (la traducción
+  oficial del Contributor Covenant 2.1), las plantillas de *issues* y *pull requests* y `CITATION.cff`, que ahora
+  nombra a los dos autores.
+- **Tipos de Python con ty 1.1, comprobados en la integración continua, con el mismo perfil que los demás proyectos
+  con Python**: `[tool.ty.rules]` añade `missing-type-argument`, `possibly-missing-attribute`,
+  `possibly-missing-import`, `possibly-unresolved-reference` y `disjoint-cast` a las reglas por defecto, y los avisos
+  cuentan como errores. La regla `ANN` de Ruff pide que todas las firmas estén anotadas: los tests, las herramientas
+  (incluidos los sustitutos de MicroPython de `tools/sim`) y el script de los diagramas de la memoria están anotados.
+  Los 35 diagnósticos que daba ty están corregidos: los *routers* aceptan dependencias de servicio síncronas o
+  asíncronas, los registros son *dataclasses* también para el comprobador de tipos, el simulador sustituye los
+  nombres de MicroPython a través del `__dict__` de cada módulo y los tests comprueban los resultados opcionales
+  antes de usarlos. No cambia nada para la placa (`esp32/` no se toca) ni para el aula.
 
-### Fixed
+### Corregido
 
-- The service worker serves worker scripts with the URL they were asked for: Turbopack's worker bootstrap reads its
-  configuration from the URL's `#params=…`, which a cached copy lost.
+- El *service worker* sirve los scripts de los workers con la URL con la que se pidieron: el arranque de workers de
+  Turbopack lee su configuración del `#params=…` de la URL, que se perdía en una copia de la caché.
+- La documentación decía que un acorde tocado en el piano suena en el buzzer como su frecuencia resultante: eso
+  solo ocurre en el Studio; en el piano suena la última tecla pulsada.
+- `SECURITY.md` daba como versión con soporte la 1.0.x, y el BibTeX del README, la 1.2.0.
 
 ## [1.3.0] - 2026-11-26
 
-### Added
+### Añadido
 
-- **Security headers** on every response, from one definition (`web/src/lib/site-security.ts`): a Content
-  Security Policy (the site itself only; online, also Ably's SDK and hosts), HSTS online, `nosniff`,
-  `X-Frame-Options`, `Referrer-Policy`, `Cross-Origin-Opener-Policy` and `Permissions-Policy`. Online they're
-  in `vercel.json` (`npm run headers:vercel`, kept in step by a test; previews also let Vercel's toolbar in);
-  in the classroom the build writes `web/out/_server/headers.json` and the PC app adds them to every response
-  (`fog/security.py`), re-reading them after an update. The end-to-end tests fail on any CSP violation.
-- **Vercel Firewall**: a rule that logs scanners' probes (WordPress, `.env`, `.git`…) and the Bot Protection
-  and AI Bots rulesets, in log mode.
+- **Cabeceras de seguridad** en cada respuesta, desde una sola definición (`web/src/lib/site-security.ts`): una
+  *Content Security Policy* (solo la propia web; por internet, también el SDK y los servidores de Ably), HSTS por
+  internet, `nosniff`, `X-Frame-Options`, `Referrer-Policy`, `Cross-Origin-Opener-Policy` y `Permissions-Policy`.
+  Por internet están en `vercel.json` (`npm run headers:vercel`, que un test mantiene al día; en las *previews*
+  también dejan pasar la barra de herramientas de Vercel); en el aula, la compilación escribe
+  `web/out/_server/headers.json` y la aplicación del PC las añade a cada respuesta (`fog/security.py`) y las vuelve
+  a leer tras una actualización. Los tests de extremo a extremo fallan ante cualquier infracción de la CSP.
+- **Vercel Firewall**: una regla que registra los sondeos de los escáneres (WordPress, `.env`, `.git`…) y los
+  conjuntos de reglas *Bot Protection* y *AI Bots*, en modo registro.
 
-### Changed
+### Cambiado
 
-- **zod** checks the API's answers, what `localStorage` gives back and the login form, and in Better Auth's
-  server the accounts API's answers and its environment (one clear error at start-up). It runs without
-  `eval`, as the CSP requires (`web/src/lib/zod.ts`, enforced by ESLint).
-- The stores are **zustand** stores; **TanStack Query** loads the melody lists (refreshed when a melody is
-  saved, copied or deleted), the server's config and the classroom PC's status; the login dialog is a
-  **react-hook-form** form with a mutation.
-- **motion**: toasts come up and go back down gently, and form errors rise in (none with reduced motion).
-- The website moved to **esp32-piano.vercel.app** (the old address redirects to it); the report says so too.
+- **zod** valida las respuestas de la API, lo que devuelve `localStorage` y el formulario de entrada y, en el
+  servidor de Better Auth, las respuestas de la API de cuentas y su entorno (un único error claro al arrancar).
+  Funciona sin `eval`, como exige la CSP (`web/src/lib/zod.ts`, impuesto con ESLint).
+- Los stores son stores de **zustand**; **TanStack Query** carga las listas de melodías (que se refrescan al
+  guardar, copiar o borrar una melodía), la configuración del servidor y el estado del PC del aula; el diálogo de
+  entrada es un formulario de **react-hook-form** con una mutación.
+- **motion**: los avisos suben y bajan con suavidad y los errores de formulario aparecen deslizándose (nada de
+  eso con movimiento reducido).
+- La web se muda a **esp32-piano.vercel.app** (la dirección antigua redirige a ella); la memoria también lo dice.
 
-### Fixed
+### Corregido
 
-- Melody times are numbers (milliseconds), as the server sends them, not strings (found by the new
-  validation).
+- Las horas de las melodías son números (milisegundos), como los envía el servidor, no cadenas (lo encontró la
+  nueva validación).
 
 ## [1.2.0] - 2026-11-22
 
-### Added
+### Añadido
 
-- **Accounts with [Better Auth](https://www.better-auth.com)**, on both servers, keeping piano's design. Better
-  Auth (`web/server/auth/`) runs as a Node.js process next to the teacher's PC app — which starts it with uv's
-  Node, restarts it if it stops and forwards `/api/auth/*` to it (`fog/auth_server.py`) — and as the Vercel
-  function `api/auth.ts`. Its custom adapter keeps users, credentials and sessions through a new internal
-  accounts API (`pianocore/accounts_api.py`, `pianocore/accounts.py`), so they stay sealed on the board or in
-  Atlas with the same rules: unique usernames system-wide, pending accounts confirmed by the sync, people from
-  other classes joining this one, and renamed accounts that keep signing in with their old name (the password
-  picks the account). Better Auth's secret and the API's token are derived from the system key on both sides:
-  no new setting. Existing accounts keep their password (the hash is the same); open sessions end once.
-- Sessions are Better Auth's (30 days, renewed daily), stored by the server that made them: on the board for
-  the PC, in Atlas's `sessions` collection (TTL index) for Vercel. The REST API and the live class check its
-  signed token themselves (`pianocore/auth.py`). Better Auth limits sign-in attempts per phone; the PC passes on
-  each phone's real address.
-- **The page opens offline**: a Serwist service worker (`web/src/sw/`, `out/serwist/sw.js`, served with
-  `Service-Worker-Allowed: /` by the PC and Vercel) precaches the build and keeps the page, so a phone that drops
-  off the classroom WiFi can still play the piano and the Studio on its own sound. The API, Better Auth and the
-  board's files are never cached.
-- **A light theme**, now the default, next to the dark one: a button in the header, remembered and applied
-  before the first paint. Every colour is a role defined for both themes in `globals.css` (still Tailwind's
-  configuration only).
-- **Skeletons** while the melodies list and the classroom PC's status load.
-- Tests: the accounts and sessions, the accounts API, the Better Auth process and proxy (pytest, 121); Better
-  Auth's flows, adapter, store and keys checked against the Python side's values, the theme and the service
-  worker (Vitest, 132); the real Better Auth in the end-to-end tests, opening offline and the theme (Playwright, 7).
-- `prettier-plugin-tailwindcss` in `web/`: Prettier keeps the Tailwind classes in their recommended order.
-- [ty](https://docs.astral.sh/ty/) in the `dev` group: `uv run ty check` type-checks the Python code for
-  Python 3.12, leaving out the MicroPython firmware (`esp32/`, `tests/board/`). It resolves imports like
-  pytest does; not part of CI yet.
+- **Cuentas con [Better Auth](https://www.better-auth.com)** en los dos servidores, manteniendo el diseño del
+  piano. Better Auth (`web/server/auth/`) se ejecuta como un proceso de Node.js junto a la aplicación del PC de la
+  profesora, que lo arranca con el Node de uv, lo reinicia si se para y le reenvía `/api/auth/*`
+  (`fog/auth_server.py`), y como la función de Vercel `api/auth.ts`. Su adaptador propio guarda usuarios,
+  credenciales y sesiones a través de una nueva API interna de cuentas (`pianocore/accounts_api.py`,
+  `pianocore/accounts.py`), así que siguen cifrados en la placa o en Atlas con las mismas reglas: nombres de
+  usuario únicos en todo el sistema, cuentas pendientes que confirma la sincronización, gente de otras clases que
+  se une a esta y cuentas renombradas que siguen entrando con su nombre antiguo (la contraseña elige la cuenta).
+  El secreto de Better Auth y el token de la API se derivan de la clave del sistema en los dos lados: no hay
+  ninguna variable nueva. Las cuentas existentes conservan su contraseña (el hash es el mismo); las sesiones
+  abiertas se cierran una vez.
+- Las sesiones son de Better Auth (30 días, renovadas cada día) y las guarda el servidor que las creó: en la placa
+  para el PC, en la colección `sessions` de Atlas (con índice TTL) para Vercel. La API REST y la clase en directo
+  comprueban ellas mismas su token firmado (`pianocore/auth.py`). Better Auth limita los intentos de entrada por
+  móvil; el PC le pasa la dirección real de cada móvil.
+- **La página se abre sin conexión**: un *service worker* de Serwist (`web/src/sw/`, `out/serwist/sw.js`, servido
+  con `Service-Worker-Allowed: /` por el PC y por Vercel) guarda la compilación y la página, así que un móvil que
+  pierde la WiFi del aula todavía puede tocar el piano y el Studio con su propio sonido. La API, Better Auth y los
+  ficheros de la placa nunca se guardan en caché.
+- **Un tema claro**, ahora el predeterminado, junto al oscuro: un botón en la cabecera, que se recuerda y se aplica
+  antes del primer pintado. Cada color es un papel definido para los dos temas en `globals.css` (que sigue siendo
+  solo la configuración de Tailwind).
+- **Esqueletos de carga** mientras cargan la lista de melodías y el estado del PC del aula.
+- Tests: las cuentas y sesiones, la API de cuentas, el proceso de Better Auth y el reenvío (pytest, 121); los
+  flujos de Better Auth, el adaptador, el almacén y las claves comprobadas contra las de Python, el tema y el
+  *service worker* (Vitest, 132); Better Auth real en los tests de extremo a extremo, abrir sin conexión y el tema
+  (Playwright, 7).
+- `prettier-plugin-tailwindcss` en `web/`: Prettier mantiene las clases de Tailwind en el orden recomendado.
+- [ty](https://docs.astral.sh/ty/) en el grupo `dev`: `uv run ty check` comprueba los tipos del código Python para
+  Python 3.12, sin el firmware MicroPython (`esp32/`, `tests/board/`). Resuelve los *imports* como pytest; todavía
+  no forma parte de la integración continua.
 
-### Changed
+### Cambiado
 
-- **Typed MongoDB documents**: every collection of `pianocore/mongo_repo.py` is a `Collection` of its document's
-  `TypedDict` (users, melodies, aliases, meta, sessions), and the melodies' filter is typed too.
-- The REST API's `GET /api/auth/me` is now `GET /api/me` (`/api/auth/*` is Better Auth's).
-- The website is styled with **Tailwind CSS v4** only: every style is a utility class on its element,
-  with no stylesheet of its own (`web/src/app/globals.css` just configures Tailwind: the theme and the
-  screen-size variants). It is compiled by `@tailwindcss/turbopack`, declared in `next.config.ts` as in
-  the other websites. The page looks the same: compared screenshot by screenshot
-  on a desktop, a phone and a phone in landscape.
-- The website's icons are `lucide-react` (1.75.0, the version the other websites use) instead of its own
-  SVG sprite; the play, stop, back-to-start and record icons stay filled.
+- **Documentos de MongoDB tipados**: cada colección de `pianocore/mongo_repo.py` es una `Collection` del
+  `TypedDict` de su documento (usuarios, melodías, alias, meta y sesiones), y el filtro de las melodías también
+  está tipado.
+- `GET /api/auth/me` de la API REST pasa a ser `GET /api/me` (`/api/auth/*` es de Better Auth).
+- La web usa solo **Tailwind CSS v4**: cada estilo es una clase de utilidad en su elemento, sin hoja de estilos
+  propia (`web/src/app/globals.css` solo configura Tailwind: el tema y las variantes de tamaño de pantalla). La
+  compila `@tailwindcss/turbopack`, declarado en `next.config.ts` como en las demás webs. La página se ve igual:
+  comparada captura a captura en escritorio, en un móvil y en un móvil en horizontal.
+- Los iconos de la web son de `lucide-react` (1.75.0, la versión que usan las demás webs) en lugar de su propio
+  *sprite* SVG; los iconos de reproducir, parar, volver al principio y grabar siguen rellenos.
 
-### Removed
+### Eliminado
 
-- `POST /api/auth/register` and `/api/auth/login`, and the HMAC session tokens (`make_token`, `read_token`):
-  Better Auth replaces them.
+- `POST /api/auth/register` y `/api/auth/login`, y los tokens de sesión HMAC (`make_token`, `read_token`): los
+  sustituye Better Auth.
 
 ## [1.1.1] - 2026-11-21
 
-### Changed
+### Cambiado
 
-- The classroom privacy test also checks that neither telemetry library is loaded at all: on Vercel, their
-  scripts can be served from a same-origin path instead of `/_vercel/…`, which the previous check alone wouldn't catch.
+- El test de privacidad del aula también comprueba que no se carga ninguna de las dos bibliotecas de telemetría:
+  en Vercel, sus scripts se pueden servir desde una ruta del mismo origen en lugar de `/_vercel/…`, que la
+  comprobación anterior no detectaba por sí sola.
 
 ## [1.1.0] - 2026-11-21
 
-### Added
+### Añadido
 
-- **Vercel Web Analytics** (page views, cookieless) and **Speed Insights** (Core Web Vitals of real
-  visits) on the website Vercel serves. Only Vercel's build includes them (`VERCEL=1`): the teacher's PC
-  builds the classroom's copy without them.
-- An end-to-end test (`web/e2e/privacy.spec.ts`) that checks that the classroom page only talks to the
-  teacher's PC: no request to Vercel or anywhere else. 197 automated tests in all.
+- **Vercel Web Analytics** (visitas a páginas, sin cookies) y **Speed Insights** (las Core Web Vitals de visitas
+  reales) en la web que sirve Vercel. Solo la compilación de Vercel las incluye (`VERCEL=1`): el PC de la
+  profesora compila la copia del aula sin ellas.
+- Un test de extremo a extremo (`web/e2e/privacy.spec.ts`) que comprueba que la página del aula solo habla con el
+  PC de la profesora: ninguna petición a Vercel ni a ningún otro sitio. 197 tests automáticos en total.
 
 ## [1.0.0] - 2026-11-21
 
-### Added
+### Añadido
 
-- Continuous integration with GitHub Actions on every push and pull request: Ruff (lint and
-  formatting), pytest with coverage against a real MongoDB, the website's types, ESLint, Prettier,
-  Vitest with coverage and static export, and the Playwright end-to-end tests. Coverage is summarised
-  on every run and published as README badges.
-- `pytest-cov` and `@vitest/coverage-v8`; `npm run test:coverage` in `web/`.
-- Security: CodeQL analysis (Python, TypeScript and the workflows), Dependabot (uv, npm and GitHub
-  Actions), secret scanning with push protection, and a [security policy](SECURITY.md) with private
-  advisories.
-- [MIT licence](LICENSE), [code of conduct](CODE_OF_CONDUCT.md), [CITATION.cff](CITATION.cff), issue
-  templates (bug, feature, classroom or hardware problem) and a pull request template.
-- A [wiki](https://github.com/Pablo-Caballero-Maria/piano/wiki) on the architecture, setting up a
-  classroom, the board, security and sync, the website and testing.
+- Integración continua con GitHub Actions en cada *push* y cada *pull request*: Ruff (lint y formato), pytest con
+  cobertura contra un MongoDB real, los tipos de la web, ESLint, Prettier, Vitest con cobertura y la exportación
+  estática, y los tests de extremo a extremo con Playwright. La cobertura se resume en cada ejecución y se publica
+  en las insignias del README.
+- `pytest-cov` y `@vitest/coverage-v8`; `npm run test:coverage` en `web/`.
+- Seguridad: análisis de CodeQL (Python, TypeScript y los workflows), Dependabot (uv, npm y GitHub Actions),
+  escaneo de secretos con protección al hacer *push* y una [política de seguridad](SECURITY.md) con avisos
+  privados.
+- [Licencia MIT](LICENSE), [código de conducta](CODE_OF_CONDUCT.md), [CITATION.cff](CITATION.cff), plantillas de
+  *issues* (error, idea y problema del aula o del hardware) y una plantilla de *pull request*.
+- Una [wiki](https://github.com/Pablo-Caballero-Maria/piano/wiki) sobre la arquitectura, cómo instalar un aula, la
+  placa, la seguridad y la sincronización, la web y los tests.
 
-### Changed
+### Cambiado
 
-- The README, reorganised with badges, a table of contents, diagrams and screenshots.
+- El README, reorganizado con insignias, índice, diagramas y capturas.
 
 ## [0.4.0] - 2026-11-19
 
-### Added
+### Añadido
 
-- The website rewritten in **Next.js + TypeScript** (static export) instead of one HTML page, with
-  Vitest and Playwright tests.
-- `install.sh`: one script that sets up a new teacher's PC and its board, asking what it needs; and
-  `deploy/uninstall.sh` to undo `deploy/setup.sh` on a PC.
-- The project report (`docs/memoria/memoria.pdf`, in Spanish) and its diagrams.
+- La web reescrita en **Next.js + TypeScript** (exportación estática) en lugar de una sola página HTML, con tests
+  de Vitest y Playwright.
+- `install.sh`: un script que prepara el PC de una profesora nueva y su placa, preguntando lo que necesita; y
+  `deploy/uninstall.sh` para deshacer `deploy/setup.sh` en un PC.
+- La memoria del proyecto (`docs/memoria/memoria.pdf`) y sus diagramas.
 
-### Changed
+### Cambiado
 
-- Fixes from the first real installation with the board, two phones and a phone's hotspot as the
-  classroom router.
-- The page's mode follows the address (`#piano` / `#studio`).
+- Correcciones de la primera instalación real con la placa, dos móviles y la zona WiFi de un móvil como router del
+  aula.
+- El modo de la página sigue a la dirección (`#piano` / `#studio`).
 
 ## [0.3.0] - 2026-11-17
 
-### Added
+### Añadido
 
-- The **fog architecture**: the teacher's PC serves the website, runs the live class and the buzzer
-  queue, and drives the board over MQTT with TLS (Mosquitto); it syncs the board with MongoDB Atlas and
-  relays lessons to Ably for students at home.
-- Self-updating from GitHub over HTTPS after the new version's tests pass; the DuckDNS name follows the
-  PC's address every 30 s.
+- La **arquitectura fog**: el PC de la profesora sirve la web, lleva la clase en directo y la cola del buzzer, y
+  gobierna la placa por MQTT con TLS (Mosquitto); sincroniza la placa con MongoDB Atlas y retransmite las lecciones
+  a Ably para los alumnos que están en casa.
+- Se actualiza solo desde GitHub por HTTPS después de pasar los tests de la versión nueva; el nombre DuckDNS sigue
+  la dirección del PC cada 30 s.
 
-### Changed
+### Cambiado
 
-- Vercel deploys from the repository root; the API answers configuration errors clearly.
-- Browser: Ably's v3 device SDK.
-- The class panel lists students following from home as soon as they join.
+- Vercel despliega desde la raíz del repositorio; la API explica con claridad los errores de configuración.
+- Navegador: el SDK v3 para dispositivos de Ably.
+- El panel de la clase lista a los alumnos que siguen la clase desde casa en cuanto se unen.
 
 ## [0.2.0] - 2026-11-04
 
-### Added
+### Añadido
 
-- The **Studio** (a piano-roll editor), user accounts and Vercel functions.
+- El **Studio** (un editor de *piano roll*), las cuentas de usuario y las funciones de Vercel.
 
-### Changed
+### Cambiado
 
-- Accounts and melodies are stored on the ESP32 instead of MongoDB Atlas.
+- Las cuentas y las melodías se guardan en la ESP32 en lugar de en MongoDB Atlas.
 
 ## [0.1.0] - 2026-11-03
 
-### Added
+### Añadido
 
-- First version: a web piano that plays its notes on an ESP32 buzzer over Bluetooth.
+- Primera versión: un piano web que toca sus notas en el buzzer de una ESP32 por Bluetooth.
 
-[Unreleased]: https://github.com/Pablo-Caballero-Maria/piano/compare/v1.3.0...HEAD
+[Sin publicar]: https://github.com/Pablo-Caballero-Maria/piano/compare/v1.3.0...HEAD
 [1.3.0]: https://github.com/Pablo-Caballero-Maria/piano/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/Pablo-Caballero-Maria/piano/compare/v1.1.1...v1.2.0
 [1.1.1]: https://github.com/Pablo-Caballero-Maria/piano/compare/v1.1.0...v1.1.1

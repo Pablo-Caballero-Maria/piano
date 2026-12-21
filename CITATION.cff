@@ -1,11 +1,13 @@
 cff-version: 1.2.0
-message: "If you use this software, please cite it using these metadata."
+message: "Si usas este software, cítalo con estos metadatos."
 type: software
-title: "ESP32 Piano: piano lessons with an ESP32 buzzer, a fog node and live classes"
-abstract: "A fog-computing system for piano lessons: the teacher's PC serves the web app, runs the live class and drives an ESP32 buzzer over MQTT with TLS, while students at home follow through Vercel and Ably. It works without internet, updates itself from GitHub after its tests pass and encrypts every stored record with AES-256-GCM."
+title: "Piano ESP32: clases de piano con un buzzer ESP32, un nodo fog y clases en directo"
+abstract: "Un sistema de computación en la niebla para dar clases de piano: el PC de la profesora sirve la aplicación web, lleva la clase en directo y gobierna un buzzer conectado a una ESP32 por MQTT con TLS, mientras los alumnos que están en casa la siguen a través de Vercel y Ably. Funciona sin internet, se actualiza desde GitHub después de pasar sus tests y cifra cada registro guardado con AES-256-GCM."
 authors:
   - family-names: "Caballero María"
     given-names: "Pablo"
+  - family-names: "Narváez Useche"
+    given-names: "Cristian Camilo"
 version: 1.3.0
 date-released: 2026-11-26
 license: MIT

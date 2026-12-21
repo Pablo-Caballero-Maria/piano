@@ -1,29 +1,30 @@
-## What and why
+## Qué y por qué
 
-<!-- What does this change, and why? Link the issue it closes: "Closes #123". -->
+<!-- ¿Qué cambia y por qué? Enlaza la issue que cierra: "Closes #123". -->
 
-## Type of change
+## Tipo de cambio
 
-- [ ] Bug fix
-- [ ] New feature
-- [ ] Refactor (no change in behaviour)
-- [ ] Documentation
-- [ ] Dependencies or CI
+- [ ] Corrección de un error
+- [ ] Funcionalidad nueva
+- [ ] Refactorización (sin cambios de comportamiento)
+- [ ] Documentación
+- [ ] Dependencias o integración continua
 
-## How it was tested
+## Cómo se ha probado
 
-<!-- Tests added or updated, and anything checked by hand (on the board, in a real class…). -->
+<!-- Tests añadidos o actualizados, y lo que se haya comprobado a mano (en la placa, en una clase real…). -->
 
-## Checklist
+## Lista de comprobación
 
-- [ ] `uv run ruff check .` and `uv run ruff format --check .`
+- [ ] `uv run ruff check .` y `uv run ruff format --check .`
+- [ ] `uv run ty check`
 - [ ] `uv run pytest --cov`
-- [ ] `npm run check` in `web/` (types, lint, formatting, Vitest)
-- [ ] `npm run build` in `web/`
-- [ ] `npm run test:e2e` in `web/` (Playwright, after the build)
-- [ ] The README, the wiki and [CHANGELOG.md](../blob/main/CHANGELOG.md) (under *Unreleased*) are updated if needed
-- [ ] No secrets in the diff (`.env`, keys, tokens)
+- [ ] `npm run check` en `web/` (tipos, lint, formato y Vitest)
+- [ ] `npm run build` en `web/`
+- [ ] `npm run test:e2e` en `web/` (Playwright, después de compilar)
+- [ ] El README, la wiki y el [CHANGELOG.md](../blob/main/CHANGELOG.md) (en *Sin publicar*) están actualizados si hace falta
+- [ ] No hay secretos en el diff (`.env`, claves, tokens)
 
-## Screenshots
+## Capturas
 
-<!-- For changes to the website: before / after. -->
+<!-- Para cambios en la web: antes / después. -->

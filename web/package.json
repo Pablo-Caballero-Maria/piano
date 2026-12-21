@@ -2,7 +2,7 @@
   "name": "piano-web",
   "version": "1.3.0",
   "private": true,
-  "description": "The piano lessons website: Next.js (static export), served by Vercel and by each teacher's PC",
+  "description": "La web de las clases de piano: Next.js (exportación estática), servida por Vercel y por el PC de cada profesora",
   "type": "module",
   "engines": {
     "node": ">=22.12"
