@@ -38,7 +38,7 @@ jobs:
       PIANO_TEST_MONGODB_URI: mongodb://localhost:27017
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10.4.0
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           python-version: ${{ env.PYTHON_VERSION }}
           enable-cache: true
@@ -121,7 +121,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: astral-sh/setup-uv@v10.4.0
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
           python-version: ${{ env.PYTHON_VERSION }}
           enable-cache: true
