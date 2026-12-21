@@ -39,7 +39,8 @@ y se iluminan en el móvil de cada alumno**, en el aula o desde casa.
 **Autores:** Pablo Caballero María ([@Pablo-Caballero-Maria](https://github.com/Pablo-Caballero-Maria)) y
 Cristian Camilo Narváez Useche.
 
-Proyecto de Internet de las Cosas (IoT). Versión 1.3.0.
+Proyecto de la asignatura **Internet de las Cosas** del **Máster en Inteligencia Computacional e Internet de las
+Cosas** de la **Universidad de Córdoba**. Versión 1.3.0.
 
 ## Índice
 
@@ -460,6 +461,7 @@ Con los metadatos de [CITATION.cff](CITATION.cff) (el botón *Cite this reposito
   title   = {Piano ESP32: clases de piano con un buzzer ESP32, un nodo fog y clases en directo},
   year    = {2026},
   version = {1.3.0},
+  note    = {Proyecto de la asignatura Internet de las Cosas, Máster en Inteligencia Computacional e Internet de las Cosas, Universidad de Córdoba},
   url     = {https://github.com/Pablo-Caballero-Maria/piano},
   license = {MIT}
 }

@@ -6,8 +6,10 @@ abstract: "Un sistema de computación en la niebla para dar clases de piano: el 
 authors:
   - family-names: "Caballero María"
     given-names: "Pablo"
+    affiliation: "Universidad de Córdoba"
   - family-names: "Narváez Useche"
     given-names: "Cristian Camilo"
+    affiliation: "Universidad de Córdoba"
 version: 1.3.0
 date-released: 2026-11-26
 license: MIT
