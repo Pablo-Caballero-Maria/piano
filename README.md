@@ -32,7 +32,7 @@ y se iluminan en el móvil de cada alumno**, en el aula o desde casa.
 [Memoria (PDF)](docs/memoria/memoria.pdf) ·
 [Historial de cambios](CHANGELOG.md)
 
-<img src="docs/demo/demo.webp" alt="Demo de una clase: a la izquierda el PC del profesor, en el centro el móvil de una alumna que ve en ámbar las notas del profesor, y a la derecha la frecuencia que toca el buzzer de la placa" width="900">
+<img src="docs/demo/demo.webp" alt="Demo de una clase: a la izquierda el PC del profesor, en el centro el móvil de un alumno que ve en ámbar las notas del profesor, y a la derecha la frecuencia que toca el buzzer de la placa" width="900">
 
 </div>
 
@@ -97,7 +97,7 @@ misma API sobre Atlas.
 
 > [!NOTE]
 > Funciona de principio a fin con el hardware real. El 18 de noviembre de 2026, con la zona WiFi de un móvil
-> haciendo de router del aula, dos móviles (profesor y alumna) dieron una clase con el buzzer sonando; la placa
+> haciendo de router del aula, dos móviles (profesor y alumno) dieron una clase con el buzzer sonando; la placa
 > se sincronizó con Atlas a través del PC y el PC la actualizó por WiFi tres veces, siempre después de pasar
 > sus tests.
 
@@ -130,16 +130,16 @@ Los problemas típicos del IoT que resuelve:
 ## Demostración
 
 ▶️ **[Vídeo de la demo (83 s, MP4)](docs/demo/demo.mp4)**, con subtítulos. A la izquierda está el PC de la
-profesor, en el centro el móvil de una alumna y a la derecha lo que toca el buzzer: la frecuencia, el mensaje
+profesor, en el centro el móvil de un alumno y a la derecha lo que toca el buzzer: la frecuencia, el mensaje
 MQTT que la lleva y las últimas notas. Se grabó en la web con `uv run python -m fog demo`, la aplicación del PC
 con una placa simulada que ejecuta el código real del almacén de la placa. El panel enseña lo que el PC publica
 en `piano/piano1/tone`.
 
 | Una lección de piano | Una lección en el Studio, con un acorde |
 | :---: | :---: |
-| <img src="docs/img/leccion-piano.webp" alt="El profesor toca Mi4; el móvil de la alumna lo marca en ámbar y la placa toca 330 Hz" width="420"> | <img src="docs/img/leccion-studio.webp" alt="La alumna sigue en solo lectura el piano roll del profesor; el acorde Do-Mi-Sol suena como su frecuencia resultante, 328 Hz" width="420"> |
+| <img src="docs/img/leccion-piano.webp" alt="El profesor toca Mi4; el móvil del alumno lo marca en ámbar y la placa toca 330 Hz" width="420"> | <img src="docs/img/leccion-studio.webp" alt="El alumno sigue en solo lectura el piano roll del profesor; el acorde Do-Mi-Sol suena como su frecuencia resultante, 328 Hz" width="420"> |
 | **La cola del buzzer** | **Crear una cuenta** |
-| <img src="docs/img/cola-buzzer.webp" alt="Sin lección, la alumna tiene el buzzer; el profesor ve la cola y qué toca cada uno" width="420"> | <img src="docs/img/registro.webp" alt="El diálogo de registro: profesor o alumno, usuario y contraseña" width="420"> |
+| <img src="docs/img/cola-buzzer.webp" alt="Sin lección, el alumno tiene el buzzer; el profesor ve la cola y qué toca cada uno" width="420"> | <img src="docs/img/registro.webp" alt="El diálogo de registro: profesor o alumno, usuario y contraseña" width="420"> |
 
 La página [Demostración](https://github.com/Pablo-Caballero-Maria/piano/wiki/Demostración) de la wiki describe
 la demo escena a escena y lo que se comprobó con el hardware real.

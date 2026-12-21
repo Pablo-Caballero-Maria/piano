@@ -10,7 +10,7 @@ Aquí se documentan todos los cambios importantes de Piano ESP32. El formato sig
 
 - **Demostración**: un vídeo de una clase grabado en la web (`docs/demo/demo.mp4`, 83 s, con subtítulos), un clip
   animado para el README (`docs/demo/demo.webp`) y capturas (`docs/img/`): el PC del profesor, el móvil de una
-  alumna y lo que toca el buzzer de la placa (simulada con `python -m fog demo`), en una lección de piano, una del
+  alumno y lo que toca el buzzer de la placa (simulada con `python -m fog demo`), en una lección de piano, una del
   Studio con un acorde y la cola del buzzer.
 - En la wiki, páginas nuevas de documentación técnica: **Módulos**, **API REST**, **Protocolos** (WebSocket de la
   clase, MQTT, el protocolo binario del almacén, Ably y las actualizaciones), **Modelo de datos**,
