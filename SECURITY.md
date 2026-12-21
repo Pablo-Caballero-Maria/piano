@@ -31,8 +31,8 @@ el anonimato.
 - El cifrado de los registros guardados (AES-256-GCM, con claves derivadas con HKDF) y los tokens de sesión.
 - La autenticación (claves PBKDF2, sesiones de Better Auth firmadas con HMAC) y cualquier cosa que permita a una
   cuenta leer o cambiar las melodías de otra.
-- MQTT: las ACL del broker y el TLS entre el PC de la profesora y las placas.
-- El camino de las actualizaciones (GitHub → PC de la profesora → placa) y la vuelta atrás de la placa.
+- MQTT: las ACL del broker y el TLS entre el PC del profesor y las placas.
+- El camino de las actualizaciones (GitHub → PC del profesor → placa) y la vuelta atrás de la placa.
 - Secretos expuestos en el repositorio (`PIANO_DATA_KEY`, `MONGODB_URI`, `ABLY_API_KEY`, tokens de DuckDNS).
   `.env` no debe subirse nunca.
 

@@ -9,7 +9,7 @@ Aquí se documentan todos los cambios importantes de Piano ESP32. El formato sig
 ### Añadido
 
 - **Demostración**: un vídeo de una clase grabado en la web (`docs/demo/demo.mp4`, 83 s, con subtítulos), un clip
-  animado para el README (`docs/demo/demo.webp`) y capturas (`docs/img/`): el PC de la profesora, el móvil de una
+  animado para el README (`docs/demo/demo.webp`) y capturas (`docs/img/`): el PC del profesor, el móvil de una
   alumna y lo que toca el buzzer de la placa (simulada con `python -m fog demo`), en una lección de piano, una del
   Studio con un acorde y la cola del buzzer.
 - En la wiki, páginas nuevas de documentación técnica: **Módulos**, **API REST**, **Protocolos** (WebSocket de la
@@ -82,7 +82,7 @@ Aquí se documentan todos los cambios importantes de Piano ESP32. El formato sig
 
 - **Cuentas con [Better Auth](https://www.better-auth.com)** en los dos servidores, manteniendo el diseño del
   piano. Better Auth (`web/server/auth/`) se ejecuta como un proceso de Node.js junto a la aplicación del PC de la
-  profesora, que lo arranca con el Node de uv, lo reinicia si se para y le reenvía `/api/auth/*`
+  profesor, que lo arranca con el Node de uv, lo reinicia si se para y le reenvía `/api/auth/*`
   (`fog/auth_server.py`), y como la función de Vercel `api/auth.ts`. Su adaptador propio guarda usuarios,
   credenciales y sesiones a través de una nueva API interna de cuentas (`pianocore/accounts_api.py`,
   `pianocore/accounts.py`), así que siguen cifrados en la placa o en Atlas con las mismas reglas: nombres de
@@ -144,9 +144,9 @@ Aquí se documentan todos los cambios importantes de Piano ESP32. El formato sig
 
 - **Vercel Web Analytics** (visitas a páginas, sin cookies) y **Speed Insights** (las Core Web Vitals de visitas
   reales) en la web que sirve Vercel. Solo la compilación de Vercel las incluye (`VERCEL=1`): el PC de la
-  profesora compila la copia del aula sin ellas.
+  profesor compila la copia del aula sin ellas.
 - Un test de extremo a extremo (`web/e2e/privacy.spec.ts`) que comprueba que la página del aula solo habla con el
-  PC de la profesora: ninguna petición a Vercel ni a ningún otro sitio. 197 tests automáticos en total.
+  PC del profesor: ninguna petición a Vercel ni a ningún otro sitio. 197 tests automáticos en total.
 
 ## [1.0.0] - 2026-11-21
 
@@ -175,7 +175,7 @@ Aquí se documentan todos los cambios importantes de Piano ESP32. El formato sig
 
 - La web reescrita en **Next.js + TypeScript** (exportación estática) en lugar de una sola página HTML, con tests
   de Vitest y Playwright.
-- `install.sh`: un script que prepara el PC de una profesora nueva y su placa, preguntando lo que necesita; y
+- `install.sh`: un script que prepara el PC de un profesor nuevo y su placa, preguntando lo que necesita; y
   `deploy/uninstall.sh` para deshacer `deploy/setup.sh` en un PC.
 - La memoria del proyecto (`docs/memoria/memoria.pdf`) y sus diagramas.
 
@@ -189,7 +189,7 @@ Aquí se documentan todos los cambios importantes de Piano ESP32. El formato sig
 
 ### Añadido
 
-- La **arquitectura fog**: el PC de la profesora sirve la web, lleva la clase en directo y la cola del buzzer, y
+- La **arquitectura fog**: el PC del profesor sirve la web, lleva la clase en directo y la cola del buzzer, y
   gobierna la placa por MQTT con TLS (Mosquitto); sincroniza la placa con MongoDB Atlas y retransmite las lecciones
   a Ably para los alumnos que están en casa.
 - Se actualiza solo desde GitHub por HTTPS después de pasar los tests de la versión nueva; el nombre DuckDNS sigue

@@ -2,7 +2,7 @@
 
 # 🎹 Piano ESP32
 
-**Clases de piano en las que las notas de la profesora suenan en un buzzer conectado a una placa ESP32
+**Clases de piano en las que las notas del profesor suenan en un buzzer conectado a una placa ESP32
 y se iluminan en el móvil de cada alumno**, en el aula o desde casa.
 
 [![CI](https://github.com/Pablo-Caballero-Maria/piano/actions/workflows/ci.yml/badge.svg)](https://github.com/Pablo-Caballero-Maria/piano/actions/workflows/ci.yml)
@@ -32,7 +32,7 @@ y se iluminan en el móvil de cada alumno**, en el aula o desde casa.
 [Memoria (PDF)](docs/memoria/memoria.pdf) ·
 [Historial de cambios](CHANGELOG.md)
 
-<img src="docs/demo/demo.webp" alt="Demo de una clase: a la izquierda el PC de la profesora, en el centro el móvil de una alumna que ve en ámbar las notas de la profesora, y a la derecha la frecuencia que toca el buzzer de la placa" width="900">
+<img src="docs/demo/demo.webp" alt="Demo de una clase: a la izquierda el PC del profesor, en el centro el móvil de una alumna que ve en ámbar las notas del profesor, y a la derecha la frecuencia que toca el buzzer de la placa" width="900">
 
 </div>
 
@@ -63,10 +63,10 @@ Cosas** de la **Universidad de Córdoba**. Versión 1.3.0.
 
 ### Motivación
 
-En una clase de piano con varios alumnos, la profesora toca y los alumnos intentan seguirla: desde su sitio no
+En una clase de piano con varios alumnos, el profesor toca y los alumnos intentan seguirlo: desde su sitio no
 ven bien qué teclas pulsa, y lo que oyen no les dice qué nota es. Casi todos llevan un móvil, y en el aula
 puede haber un pequeño dispositivo que haga sonar las notas para todos. El proyecto une las dos cosas: lo que
-toca la profesora suena en un **buzzer controlado por una placa ESP32** en el aula y aparece **al momento en la
+toca el profesor suena en un **buzzer controlado por una placa ESP32** en el aula y aparece **al momento en la
 pantalla de cada alumno**, marcado sobre su teclado.
 
 Eso lo convierte en un problema de IoT. Un dispositivo físico con muy pocos recursos (la ESP32, con unos 56 KB
@@ -77,13 +77,13 @@ alumnos que siguen la clase desde casa.
 
 ### Resumen
 
-Es un piano web para dar clases de piano. La profesora y cada alumno usan su móvil o su PC. La profesora toca
+Es un piano web para dar clases de piano. El profesor y cada alumno usan su móvil o su PC. El profesor toca
 en el **piano** (un teclado en pantalla o el del ordenador) o en el **Studio** (un editor de *piano roll*, como
 el de FL Studio), y las notas suenan en el buzzer mientras cada alumno las ve en directo. Fuera de la lección,
 cada uno practica por su cuenta (piano y Studio), guarda melodías privadas o públicas y puede pedir el buzzer
 por turnos. Desde casa, los alumnos siguen las lecciones por internet.
 
-La arquitectura sigue el modelo de **computación en la niebla** (*fog computing*). El PC de la profesora es el
+La arquitectura sigue el modelo de **computación en la niebla** (*fog computing*). El PC del profesor es el
 nodo intermedio entre el aula y la nube: sirve la web a los móviles por HTTPS, lleva la clase en directo por
 WebSocket y gobierna la placa por **MQTT con TLS**. Cuando tiene internet, sincroniza los datos con **MongoDB
 Atlas**, retransmite la clase a **Ably** para los alumnos que están en casa y se actualiza desde GitHub después
@@ -97,7 +97,7 @@ misma API sobre Atlas.
 
 > [!NOTE]
 > Funciona de principio a fin con el hardware real. El 18 de noviembre de 2026, con la zona WiFi de un móvil
-> haciendo de router del aula, dos móviles (profesora y alumna) dieron una clase con el buzzer sonando; la placa
+> haciendo de router del aula, dos móviles (profesor y alumna) dieron una clase con el buzzer sonando; la placa
 > se sincronizó con Atlas a través del PC y el PC la actualizó por WiFi tres veces, siempre después de pasar
 > sus tests.
 
@@ -109,7 +109,7 @@ Cada capa de la arquitectura de referencia del IoT tiene su parte en el proyecto
 | --- | --- |
 | **Dispositivo** (percepción y actuación) | Una ESP32 con MicroPython 1.29. El actuador es un buzzer pasivo en el GPIO 33, movido por PWM a la frecuencia de cada nota. La placa informa de su estado (versión, memoria libre, conexión) y avisa con pitidos y con su LED. La entrada la ponen las personas, desde el teclado de cada móvil. |
 | **Red** | La WiFi de 2,4 GHz del aula (WPA2). Entre el PC y la placa, **MQTT 3.1.1 sobre TLS** con el broker Mosquitto, usuarios y ACL por placa. Entre los móviles y el PC, HTTPS y WebSocket seguro con un certificado de Let's Encrypt. |
-| **Niebla** (*fog*) | El PC de la profesora: la lógica de la clase, la cola del buzzer, las cuentas (Better Auth), la web y el broker. No necesita internet, así que la clase sigue aunque se caiga la conexión. |
+| **Niebla** (*fog*) | El PC del profesor: la lógica de la clase, la cola del buzzer, las cuentas (Better Auth), la web y el broker. No necesita internet, así que la clase sigue aunque se caiga la conexión. |
 | **Nube** | MongoDB Atlas (todos los datos, cifrados), Ably (*pub/sub* en tiempo real para las clases por internet), Vercel (la web y una API *serverless*), GitHub (el código y las actualizaciones), DuckDNS y Let's Encrypt (nombre y certificado del aula). |
 | **Aplicación** | Una web progresiva (PWA) en Next.js para los móviles: piano, Studio, panel de la clase y melodías. Se abre sin conexión una vez visitada. |
 
@@ -130,16 +130,16 @@ Los problemas típicos del IoT que resuelve:
 ## Demostración
 
 ▶️ **[Vídeo de la demo (83 s, MP4)](docs/demo/demo.mp4)**, con subtítulos. A la izquierda está el PC de la
-profesora, en el centro el móvil de una alumna y a la derecha lo que toca el buzzer: la frecuencia, el mensaje
+profesor, en el centro el móvil de una alumna y a la derecha lo que toca el buzzer: la frecuencia, el mensaje
 MQTT que la lleva y las últimas notas. Se grabó en la web con `uv run python -m fog demo`, la aplicación del PC
 con una placa simulada que ejecuta el código real del almacén de la placa. El panel enseña lo que el PC publica
 en `piano/piano1/tone`.
 
 | Una lección de piano | Una lección en el Studio, con un acorde |
 | :---: | :---: |
-| <img src="docs/img/leccion-piano.webp" alt="La profesora toca Mi4; el móvil de la alumna lo marca en ámbar y la placa toca 330 Hz" width="420"> | <img src="docs/img/leccion-studio.webp" alt="La alumna sigue en solo lectura el piano roll de la profesora; el acorde Do-Mi-Sol suena como su frecuencia resultante, 328 Hz" width="420"> |
+| <img src="docs/img/leccion-piano.webp" alt="El profesor toca Mi4; el móvil de la alumna lo marca en ámbar y la placa toca 330 Hz" width="420"> | <img src="docs/img/leccion-studio.webp" alt="La alumna sigue en solo lectura el piano roll del profesor; el acorde Do-Mi-Sol suena como su frecuencia resultante, 328 Hz" width="420"> |
 | **La cola del buzzer** | **Crear una cuenta** |
-| <img src="docs/img/cola-buzzer.webp" alt="Sin lección, la alumna tiene el buzzer; la profesora ve la cola y qué toca cada uno" width="420"> | <img src="docs/img/registro.webp" alt="El diálogo de registro: profesora o alumno, usuario y contraseña" width="420"> |
+| <img src="docs/img/cola-buzzer.webp" alt="Sin lección, la alumna tiene el buzzer; el profesor ve la cola y qué toca cada uno" width="420"> | <img src="docs/img/registro.webp" alt="El diálogo de registro: profesor o alumno, usuario y contraseña" width="420"> |
 
 La página [Demostración](https://github.com/Pablo-Caballero-Maria/piano/wiki/Demostración) de la wiki describe
 la demo escena a escena y lo que se comprobó con el hardware real.
@@ -149,8 +149,8 @@ la demo escena a escena y lo que se comprobó con el hardware real.
 ```mermaid
 flowchart LR
     subgraph Aula["🏫 Router del aula"]
-        P["📱 Móviles<br/>profesora y alumnos"]
-        PC["💻 PC de la profesora · nodo fog<br/>nginx · aplicación FastAPI · Better Auth · Mosquitto"]
+        P["📱 Móviles<br/>profesor y alumnos"]
+        PC["💻 PC del profesor · nodo fog<br/>nginx · aplicación FastAPI · Better Auth · Mosquitto"]
         B["🎛️ ESP32 + buzzer<br/>MicroPython"]
         P -- "HTTPS + WebSocket" --> PC
         PC -- "MQTT con TLS" --> B
@@ -170,7 +170,7 @@ flowchart LR
     V <-- "Ably" --> H
 ```
 
-- **El PC de la profesora** es el *nodo fog*. Sirve la web a los móviles del aula (nginx, HTTPS para
+- **El PC del profesor** es el *nodo fog*. Sirve la web a los móviles del aula (nginx, HTTPS para
   `piano-esp32.duckdns.org`), lleva la clase en directo y las cuentas ([Better Auth](https://www.better-auth.com),
   un proceso de Node.js que la aplicación arranca y vigila) y gobierna la placa por MQTT. **No tiene base de
   datos**: las cuentas y las melodías están en la placa. Siempre que tiene internet se actualiza a sí mismo y a
@@ -211,15 +211,15 @@ aplicación a Mosquitto (puerto 1883), que solo escuchan en la propia máquina.
 ```mermaid
 sequenceDiagram
     autonumber
-    participant T as Móvil de la profesora
-    participant PC as PC de la profesora (aplicación fog)
+    participant T as Móvil del profesor
+    participant PC as PC del profesor (aplicación fog)
     participant M as Mosquitto
     participant B as ESP32
     participant S as Móviles de los alumnos
     participant A as Ably (casa)
     T->>T: Do5 suena primero en el propio móvil
     T->>PC: {"t": "note", "freq": 523, "midi": [72]} por WSS
-    PC->>PC: cola del buzzer: lo tiene la profesora
+    PC->>PC: cola del buzzer: lo tiene el profesor
     PC->>M: publica 0B 02 (523 en little-endian) en piano/piano1/tone
     M->>B: por TLS
     B->>B: PWM a 523 Hz, ciclo de trabajo del 50 %
@@ -239,11 +239,11 @@ esa media (con más notas, también la media). Do4 + Mi4 + Sol4 suenan a 328 Hz.
 | Carpeta | Qué contiene |
 | --- | --- |
 | `pianocore/` | lo que comparten el PC y Vercel: cifrado (`crypto.py`), modelos (`models.py`), sesiones (`auth.py`), repositorios de la placa (`kv_repo.py`) y de Atlas (`mongo_repo.py`, con documentos tipados), las reglas (`service.py`, `accounts.py`), la sincronización placa ⇄ Atlas (`sync.py`), la API REST (`api.py`), la API de cuentas que usa Better Auth (`accounts_api.py`) y Ably (`ably.py`) |
-| `fog/` | el PC de la profesora: `app.py` (FastAPI), `security.py` (cabeceras de seguridad), `auth_server.py` (arranca Better Auth y le reenvía `/api/auth/*`), `classroom.py` (la clase en directo), `buzzer_queue.py`, `board.py` (enlace MQTT), `sync_service.py`, `updater.py` (GitHub), `internet.py` (DuckDNS), `ably_bridge.py`, `website.py`, `simboard.py` (placa simulada) y `settings.py` (`.env`); se ejecuta con `python -m fog` |
+| `fog/` | el PC del profesor: `app.py` (FastAPI), `security.py` (cabeceras de seguridad), `auth_server.py` (arranca Better Auth y le reenvía `/api/auth/*`), `classroom.py` (la clase en directo), `buzzer_queue.py`, `board.py` (enlace MQTT), `sync_service.py`, `updater.py` (GitHub), `internet.py` (DuckDNS), `ably_bridge.py`, `website.py`, `simboard.py` (placa simulada) y `settings.py` (`.env`); se ejecuta con `python -m fog` |
 | `esp32/` | el firmware de la placa: `main.py` (arranque, vuelta atrás, modo actualización), `app.py`, `mqtt.py` (cliente MQTT propio), `kv.py` (almacén de bytes cifrados), `tone.py`, `config.py`, `updater.py` y `ota.py` |
 | `api/` | las funciones de Vercel: `index.py` (la API sobre Atlas, la API de cuentas, los tokens de Ably y las lecciones en curso) y `auth.ts` (Better Auth) |
 | `web/` | la web: Next.js + TypeScript + Tailwind CSS, compilada como exportación estática (`web/out`) que sirven Vercel y el PC. También el servidor de Better Auth (`server/auth`). Ver [web/README.md](web/README.md) |
-| `install.sh` | prepara el PC de una profesora y su placa a partir de un clon del repositorio (pregunta lo que necesita) |
+| `install.sh` | prepara el PC de un profesor y su placa a partir de un clon del repositorio (pregunta lo que necesita) |
 | `deploy/` | configuración de nginx, Mosquitto, certbot (reto DNS de DuckDNS) y systemd: `sudo deploy/setup.sh` |
 | `tools/` | `board.py` (instalar la placa por USB), `configure.py` (las preguntas de `.env`), `fake_board.py` (una placa de mentira) y `sim/` (ejecuta el código MicroPython de la placa en CPython) |
 | `tests/` | `core/`, `fog/`, `board/` (también se ejecutan **en** la placa) e integración (broker real); los de la web están en `web/tests` (Vitest) y `web/e2e` (Playwright) |
@@ -260,13 +260,13 @@ descritos en la cabecera del módulo que los implementa.
 2. **Crean una cuenta** (*Log in* → *Create account*), como **alumno** o **profesor**. La contraseña nunca sale
    del móvil: este envía a Better Auth una clave PBKDF2 derivada de ella. Una cuenta creada en el PC de
    cualquier aula o en internet sirve en todas partes en cuanto el PC sincroniza.
-3. La clase es quien está conectado al PC de la profesora. El botón **Class** abre el panel de la clase.
-4. La profesora pulsa **Start the lesson** en el modo en el que esté (piano o Studio):
-   - piano: cada alumno ve las notas de la profesora en su teclado (marcas en ámbar) y en la barra;
-   - Studio: el Studio de los alumnos muestra el *piano roll* de la profesora, en solo lectura y al compás de
+3. La clase es quien está conectado al PC del profesor. El botón **Class** abre el panel de la clase.
+4. El profesor pulsa **Start the lesson** en el modo en el que esté (piano o Studio):
+   - piano: cada alumno ve las notas del profesor en su teclado (marcas en ámbar) y en la barra;
+   - Studio: el Studio de los alumnos muestra el *piano roll* del profesor, en solo lectura y al compás de
      su reproducción; al terminar la lección recuperan su propia melodía (*Back to my melody*);
-   - el buzzer toca lo que toca la profesora, que puede **dárselo a un alumno** (*Give buzzer*) y recuperarlo.
-5. El panel de la profesora lista a todos: su modo, qué tocan y qué editan (también a los que siguen la clase
+   - el buzzer toca lo que toca el profesor, que puede **dárselo a un alumno** (*Give buzzer*) y recuperarlo.
+5. El panel del profesor lista a todos: su modo, qué tocan y qué editan (también a los que siguen la clase
    desde casa, marcados *from home*).
 6. Sin lección, cualquiera puede **pedir el buzzer** (*Ask for the buzzer*): hay una cola por orden de llegada y
    toca el primero. Los profesores la administran (subir, quitar, *Next*).
@@ -275,7 +275,7 @@ descritos en la cabecera del módulo que los implementa.
    quién hizo cada una y quién la editó por última vez.
 
 Por internet (Vercel) están la misma web y las mismas cuentas. El panel de la clase lista las **lecciones en
-directo** (las de internet y las del aula que retransmite su PC) para unirse a ellas, y una profesora puede dar
+directo** (las de internet y las del aula que retransmite su PC) para unirse a ellas, y un profesor puede dar
 una lección desde casa. Por internet no hay buzzer.
 
 El teclado del piano se toca con el dedo o el ratón (deslizando se hace un *glissando*) o con las teclas del
@@ -287,7 +287,7 @@ metrónomo y grabar desde el piano. La interfaz de la web está en inglés.
 
 La guía completa está en la wiki: [Instalar un aula](https://github.com/Pablo-Caballero-Maria/piano/wiki/Instalar-un-aula).
 
-### El PC de la profesora
+### El PC del profesor
 
 En un PC con Linux y systemd (Arch, Debian/Ubuntu o Fedora), como usuario normal, sin sudo:
 
@@ -330,7 +330,7 @@ detalles en [La placa](https://github.com/Pablo-Caballero-Maria/piano/wiki/La-pl
 - `uv run python -m fog demo`: la aplicación del PC entera con una **placa simulada**, en http://localhost:8080.
   No hacen falta broker, nginx ni `.env`, pero sí la web compilada una vez (`./install.sh` lo hace, o
   `uv run --group web npm ci --prefix web` y `uv run --group web npm run build --prefix web`). Las notas del
-  buzzer aparecen en el log. Con dos perfiles del navegador se puede ser profesora y alumno a la vez.
+  buzzer aparecen en el log. Con dos perfiles del navegador se puede ser profesor y alumno a la vez.
 - `uv run python -m fog demo --cloud`: lo mismo con el sistema real de `.env`, sincronizado con Atlas y
   retransmitido a Ably.
 - `uv run tools/fake_board.py`: una placa de mentira para una instalación real; ejecuta el firmware en el PC,
@@ -445,7 +445,7 @@ Más casos en [Preguntas frecuentes](https://github.com/Pablo-Caballero-Maria/pi
   [idea](https://github.com/Pablo-Caballero-Maria/piano/issues/new?template=feature_request.yml) o
   [problema del aula o del hardware](https://github.com/Pablo-Caballero-Maria/piano/issues/new?template=classroom_problem.yml).
 - Las *pull requests* siguen la [plantilla](.github/pull_request_template.md) y tienen que pasar la integración
-  continua. Ojo: `main` es lo que instala el PC de cada profesora.
+  continua. Ojo: `main` es lo que instala el PC de cada profesor.
 - Se espera que todos sigan el [código de conducta](CODE_OF_CONDUCT.md).
 
 ## Cómo citarlo

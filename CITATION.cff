@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "Si usas este software, cítalo con estos metadatos."
 type: software
 title: "Piano ESP32: clases de piano con un buzzer ESP32, un nodo fog y clases en directo"
-abstract: "Un sistema de computación en la niebla para dar clases de piano: el PC de la profesora sirve la aplicación web, lleva la clase en directo y gobierna un buzzer conectado a una ESP32 por MQTT con TLS, mientras los alumnos que están en casa la siguen a través de Vercel y Ably. Funciona sin internet, se actualiza desde GitHub después de pasar sus tests y cifra cada registro guardado con AES-256-GCM."
+abstract: "Un sistema de computación en la niebla para dar clases de piano: el PC del profesor sirve la aplicación web, lleva la clase en directo y gobierna un buzzer conectado a una ESP32 por MQTT con TLS, mientras los alumnos que están en casa la siguen a través de Vercel y Ably. Funciona sin internet, se actualiza desde GitHub después de pasar sus tests y cifra cada registro guardado con AES-256-GCM."
 authors:
   - family-names: "Caballero María"
     given-names: "Pablo"

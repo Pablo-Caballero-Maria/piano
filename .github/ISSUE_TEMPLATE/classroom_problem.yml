@@ -1,5 +1,5 @@
 name: "Problema del aula o del hardware"
-description: "La placa, el buzzer, la WiFi del aula, MQTT o la instalación del PC de la profesora."
+description: "La placa, el buzzer, la WiFi del aula, MQTT o la instalación del PC del profesor."
 title: "[Aula] "
 labels: ["bug"]
 body:

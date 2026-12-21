@@ -7,7 +7,7 @@ en vivo (la clase, las melodías del usuario), así que nada se genera en un ser
 sirven de dos formas:
 
 - **por internet, en Vercel** (`../vercel.json`), junto a la función de la API `../api/index.py`;
-- **en el aula, desde el PC de la profesora** (`../fog/website.py`), sin necesidad de internet. El PC la compila
+- **en el aula, desde el PC del profesor** (`../fog/website.py`), sin necesidad de internet. El PC la compila
   con el Node.js que instala uv (`uv run --group web npm …`): `../install.sh` la primera vez y en cada
   actualización desde GitHub, después de pasar sus tests (`../fog/updater.py`).
 
@@ -62,7 +62,7 @@ src/
                 salida de sonido (sound.ts)
   state/        la clase tal como la ve la página (class-state.ts), avisos y peticiones de diálogos
   studio/       el motor del piano roll: modelo, deshacer, reproducción, grabación y seguimiento de la
-                profesora (engine.ts), su DOM (roll-view.ts), la edición con ratón y dedo (gestures.ts),
+                profesor (engine.ts), su DOM (roll-view.ts), la edición con ratón y dedo (gestures.ts),
                 guardar y abrir melodías (library.ts) y de dónde sale la línea de tiempo de la
                 reproducción (timeline-source.ts)
   sw/           el service worker (worker.ts): la página sin conexión; lo que nunca guarda en caché; los

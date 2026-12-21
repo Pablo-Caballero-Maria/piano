@@ -12,7 +12,7 @@ body:
     attributes:
       label: "Dónde"
       options:
-        - "El aula (PC de la profesora + placa)"
+        - "El aula (PC del profesor + placa)"
         - "La web por internet (Vercel)"
         - "La placa ESP32 / el firmware"
         - "install.sh o deploy/"
@@ -46,7 +46,7 @@ body:
     id: env
     attributes:
       label: "Dónde ocurrió"
-      placeholder: "p. ej. en el aula (PC de la profesora con Arch, placa con MicroPython 1.29) o por internet (Vercel) en Android/Chrome"
+      placeholder: "p. ej. en el aula (PC del profesor con Arch, placa con MicroPython 1.29) o por internet (Vercel) en Android/Chrome"
   - type: textarea
     id: logs
     attributes:
